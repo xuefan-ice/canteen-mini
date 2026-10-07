@@ -1,0 +1,41 @@
+{
+  "pages": [
+    "pages/forum/forum",
+    "pages/window/window",
+    "pages/profile/profile",
+    "pages/post-detail/post-detail"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#5DA8A5",
+    "navigationBarTitleText": "校食谈记",
+    "navigationBarTextStyle": "white"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#5DA8A5",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/forum/forum",
+        "text": "论坛",
+        "iconPath": "images/forum.png",
+        "selectedIconPath": "images/forum-active.png"
+      },
+      {
+        "pagePath": "pages/window/window",
+        "text": "窗口",
+        "iconPath": "images/window.png",
+        "selectedIconPath": "images/window-active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "images/profile.png",
+        "selectedIconPath": "images/profile-active.png"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2"
+}

@@ -1,0 +1,16 @@
+<view class="container">
+  <view class="profile-card">
+    <view class="avatar-wrap">
+      <view class="avatar-circle">
+        <text class="avatar-emoji">🍜</text>
+      </view>
+    </view>
+    <view class="nickname">{{userInfo.nickName}}</view>
+    <view class="stats">
+      <text class="stat-item">发帖 {{postCount}} 篇</text>
+      <text class="stat-divider">|</text>
+      <text class="stat-item">获赞 0</text>
+    </view>
+  </view>
+  <view class="todo">（第二阶段做登录和身份认证）</view>
+</view>

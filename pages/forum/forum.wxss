@@ -1,0 +1,43 @@
+.header {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 10rpx 30rpx;
+}
+.header-emoji { font-size: 40rpx; margin-right: 12rpx; }
+.header-title { font-size: 36rpx; font-weight: bold; color: #333; }
+
+.state-box {
+  text-align: center;
+  padding: 120rpx 0;
+  color: #999;
+  font-size: 28rpx;
+}
+.state-tip { font-size: 24rpx; color: #bbb; margin-top: 10rpx; }
+
+.post-card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+.post-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 12rpx;
+}
+.post-content {
+  font-size: 28rpx;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 20rpx;
+}
+.post-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 24rpx;
+  color: #999;
+  border-top: 1rpx solid #f0f0f0;
+  padding-top: 16rpx;
+}

@@ -1,0 +1,11 @@
+.header { font-size: 36rpx; font-weight: bold; padding: 20rpx 10rpx 30rpx; color: #333; }
+.window-card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+.win-name { font-size: 30rpx; font-weight: bold; color: #333; margin-bottom: 8rpx; }
+.win-desc { font-size: 26rpx; color: #888; }
+.todo { text-align: center; color: #ccc; font-size: 24rpx; margin-top: 40rpx; }

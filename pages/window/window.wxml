@@ -1,0 +1,8 @@
+<view class="container">
+  <view class="header">🏪 食堂窗口</view>
+  <view class="window-card" wx:for="{{windowList}}" wx:key="id">
+    <view class="win-name">{{item.name}}</view>
+    <view class="win-desc">{{item.desc}}</view>
+  </view>
+  <view class="todo">（第二阶段再做一/二食堂切换和菜单）</view>
+</view>

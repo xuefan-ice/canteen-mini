@@ -1,0 +1,5 @@
+.detail-title { font-size: 38rpx; font-weight: bold; color: #333; margin-bottom: 16rpx; }
+.detail-meta { font-size: 24rpx; color: #999; margin-bottom: 30rpx; }
+.detail-content { font-size: 30rpx; color: #555; line-height: 1.8; }
+.divider { border-top: 1rpx solid #eee; margin: 40rpx 0; }
+.comment-tip { color: #ccc; font-size: 24rpx; text-align: center; }

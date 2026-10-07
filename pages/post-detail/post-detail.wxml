@@ -1,0 +1,7 @@
+<view class="container" wx:if="{{post}}">
+  <view class="detail-title">{{post.title}}</view>
+  <view class="detail-meta">{{post.author}} · {{post.createTimeText}}</view>
+  <view class="detail-content">{{post.content}}</view>
+  <view class="divider"></view>
+  <view class="comment-tip">（评论功能第二阶段做）</view>
+</view>

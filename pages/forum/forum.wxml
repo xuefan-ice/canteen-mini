@@ -1,0 +1,24 @@
+<view class="container">
+  <view class="header">
+    <text class="header-emoji">🍜</text>
+    <text class="header-title">校食谈记 · 论坛</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-box">加载中...</view>
+
+  <view wx:elif="{{postList.length === 0}}" class="state-box">
+    <view>暂无帖子</view>
+    <view class="state-tip">请先在云开发控制台 posts 集合里插入数据</view>
+  </view>
+
+  <view wx:else>
+    <view class="post-card" wx:for="{{postList}}" wx:key="_id" bindtap="goDetail" data-id="{{item._id}}">
+      <view class="post-title">{{item.title}}</view>
+      <view class="post-content">{{item.content}}</view>
+      <view class="post-meta">
+        <text class="post-author">{{item.author || '匿名同学'}}</text>
+        <text class="post-time">{{item.createTimeText || '刚刚'}}</text>
+      </view>
+    </view>
+  </view>
+</view>
