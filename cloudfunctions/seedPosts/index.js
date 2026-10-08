@@ -6,7 +6,7 @@ exports.main = async (event, context) => {
   const posts = [
     {
       title: '一食堂麻辣香锅真的绝了',
-      content: '今天尝了一食堂三楼的麻辣香锅，菜很新鲜，老板娘人超好！推荐加藕片和宽粉～人均15性价比拉满。',
+      content: '今天尝了一食堂二楼的麻辣香锅，菜很新鲜，老板娘人超好！推荐加藕片和宽粉～人均15性价比拉满。',
       author: '小馋猫',
       createTime: new Date(),
       createTimeText: '10分钟前'

@@ -2,7 +2,8 @@
   <view class="profile-card">
     <view class="avatar-wrap">
       <view class="avatar-circle">
-        <text class="avatar-emoji">🍜</text>
+        <image wx:if="{{hasUserInfo}}" class="avatar-img" src="{{userInfo.avatarUrl}}" mode="aspectFill" />
+        <text wx:else class="avatar-emoji">🍜</text>
       </view>
     </view>
     <view class="nickname">{{userInfo.nickName}}</view>
@@ -11,6 +12,18 @@
       <text class="stat-divider">|</text>
       <text class="stat-item">获赞 0</text>
     </view>
+
+    <!-- 授权按钮：没登录时显示 -->
+    <button wx:if="{{!hasUserInfo}}" class="login-btn" bindtap="getUserProfile">
+      微信一键登录
+    </button>
   </view>
-  <view class="todo">（第二阶段做登录和身份认证）</view>
+
+  <view class="openid-card" wx:if="{{openid}}">
+    <view class="openid-label">微信身份标识（openid）</view>
+    <view class="openid-value">{{openid}}</view>
+    <view class="openid-tip">静默登录已完成，无需输入账号密码</view>
+  </view>
+
+  <view class="todo">（第二阶段做等级、身份认证、黑名单）</view>
 </view>
