@@ -1,0 +1,169 @@
+.create-page {
+  padding-bottom: 220rpx;
+}
+
+/* ---------------- 标题 / 正文 ---------------- */
+
+.title-input {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: var(--text);
+  height: 72rpx;
+  line-height: 72rpx;
+}
+
+.ph {
+  color: #b6bec5;
+  font-weight: 400;
+  font-size: 28rpx;
+}
+
+.content-input {
+  width: 100%;
+  min-height: 260rpx;
+  padding: 24rpx 0 8rpx;
+  font-size: 28rpx;
+  color: var(--text-2);
+  line-height: 1.7;
+}
+
+.counter {
+  text-align: right;
+  font-size: 22rpx;
+  color: #b6bec5;
+  margin-top: 8rpx;
+}
+
+.counter-warn {
+  color: var(--accent);
+}
+
+.counter-max {
+  color: #ccd4d9;
+}
+
+/* ---------------- 区块标题 ---------------- */
+
+.block-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.block-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.block-hint {
+  font-size: 22rpx;
+  color: var(--text-3);
+}
+
+/* ---------------- 图片九宫格 ---------------- */
+
+.img-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.img-item {
+  position: relative;
+  width: 190rpx;
+  height: 190rpx;
+}
+
+.img-thumb {
+  width: 100%;
+  height: 100%;
+  border-radius: 16rpx;
+  background: #f0f3f4;
+}
+
+.img-del {
+  position: absolute;
+  top: -10rpx;
+  right: -10rpx;
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  background: rgba(32, 35, 37, 0.72);
+  color: #fff;
+  font-size: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.img-add {
+  width: 190rpx;
+  height: 190rpx;
+  border-radius: 16rpx;
+  border: 2rpx dashed #d3dde0;
+  background: #fafbfb;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
+}
+
+.img-add-plus {
+  font-size: 48rpx;
+  color: #b6c3c6;
+  line-height: 1;
+  font-weight: 300;
+}
+
+.img-add-text {
+  font-size: 21rpx;
+  color: #a8b4b8;
+}
+
+/* ---------------- 标签 ---------------- */
+
+.tag-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+/* ---------------- 开关行 ---------------- */
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 26rpx 28rpx;
+}
+
+.switch-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.switch-title {
+  font-size: 28rpx;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.switch-desc {
+  font-size: 22rpx;
+  color: var(--text-3);
+  margin-top: 4rpx;
+  line-height: 1.5;
+}
+
+/* ---------------- 提示 ---------------- */
+
+.tip-line {
+  padding: 24rpx 12rpx 0;
+  font-size: 21rpx;
+  color: #b6bec5;
+  line-height: 1.6;
+  text-align: center;
+}

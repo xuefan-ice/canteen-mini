@@ -1,0 +1,112 @@
+.auth-page {
+  padding-bottom: 60rpx;
+}
+
+/* ---------------- 已认证 ---------------- */
+
+.done-card {
+  text-align: center;
+  padding: 60rpx 40rpx;
+}
+
+.done-ico {
+  font-size: 84rpx;
+}
+
+.done-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 20rpx;
+}
+
+.done-sub {
+  font-size: 24rpx;
+  color: var(--text-3);
+  line-height: 1.6;
+  margin-top: 12rpx;
+}
+
+.info-list {
+  margin-top: 20rpx;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  padding: 28rpx;
+}
+
+.info-label {
+  width: 160rpx;
+  font-size: 26rpx;
+  color: var(--text-3);
+}
+
+.info-value {
+  flex: 1;
+  font-size: 27rpx;
+  color: var(--text);
+  text-align: right;
+}
+
+.cancel-link {
+  text-align: center;
+  font-size: 25rpx;
+  color: #c26a68;
+  padding: 40rpx 0;
+}
+
+/* ---------------- 说明 ---------------- */
+
+.intro-title {
+  font-size: 29rpx;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 14rpx;
+}
+
+.intro-text {
+  font-size: 26rpx;
+  color: var(--text-2);
+  line-height: 1.72;
+}
+
+.intro-note {
+  font-size: 23rpx;
+  color: var(--primary-dark);
+  background: var(--primary-soft);
+  border-radius: 12rpx;
+  padding: 14rpx 18rpx;
+  margin-top: 18rpx;
+  line-height: 1.6;
+}
+
+/* ---------------- 表单 ---------------- */
+
+.form {
+  margin-top: 20rpx;
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  padding: 8rpx 28rpx;
+}
+
+.form-label {
+  width: 120rpx;
+  font-size: 27rpx;
+  color: var(--text-2);
+}
+
+.form-input {
+  flex: 1;
+  height: 88rpx;
+  font-size: 27rpx;
+  color: var(--text);
+}
+
+.submit-wrap {
+  padding: 48rpx 8rpx 0;
+}

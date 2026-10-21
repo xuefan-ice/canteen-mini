@@ -1,5 +1,242 @@
-.detail-title { font-size: 38rpx; font-weight: bold; color: #333; margin-bottom: 16rpx; }
-.detail-meta { font-size: 24rpx; color: #999; margin-bottom: 30rpx; }
-.detail-content { font-size: 30rpx; color: #555; line-height: 1.8; }
-.divider { border-top: 1rpx solid #eee; margin: 40rpx 0; }
-.comment-tip { color: #ccc; font-size: 24rpx; text-align: center; }
+/* 帖子通用块（昵称行、标题、图片、标签、骨架屏）在 app.wxss 里，这里只写详情页专属的 */
+
+.detail-page {
+  padding-bottom: 40rpx;
+}
+
+/* ---------------- 帖子主体 ---------------- */
+
+.author-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 22rpx;
+}
+
+.author-main {
+  overflow: hidden;
+}
+
+.post-title {
+  font-size: 36rpx;
+  line-height: 1.42;
+  margin-top: 4rpx;
+}
+
+.post-content {
+  font-size: 29rpx;
+  color: #3a4146;
+  line-height: 1.78;
+  margin-top: 14rpx;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.stat-row {
+  display: flex;
+  gap: 32rpx;
+  margin-top: 24rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid var(--line);
+  font-size: 23rpx;
+  color: var(--text-3);
+}
+
+/* ---------------- 操作条 ---------------- */
+
+.action-bar {
+  display: flex;
+  align-items: center;
+  margin-top: 20rpx;
+  padding: 6rpx 0;
+}
+
+.action-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  padding: 22rpx 0;
+  font-size: 26rpx;
+  color: var(--text-2);
+  background: transparent;
+  line-height: 1.4;
+}
+
+/* 分享按钮是 button，去掉默认边框 */
+.action-btn::after {
+  border: none;
+}
+
+.action-btn.liked {
+  color: #e2615f;
+  font-weight: 500;
+}
+
+.action-ico {
+  font-size: 28rpx;
+}
+
+.action-divider {
+  width: 1rpx;
+  height: 36rpx;
+  background: var(--line);
+}
+
+/* ---------------- 评论区 ---------------- */
+
+.comment-section {
+  margin-top: 36rpx;
+}
+
+.comment-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+  padding-left: 4rpx;
+}
+
+.comment-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.comment-count {
+  font-size: 24rpx;
+  color: var(--text-3);
+}
+
+.closed-tip {
+  background: #fff6ee;
+  color: #b26a12;
+  font-size: 24rpx;
+  border-radius: 16rpx;
+  padding: 18rpx 24rpx;
+  margin-bottom: 16rpx;
+}
+
+.comment {
+  display: flex;
+  gap: 16rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}
+
+.comment-main {
+  overflow: hidden;
+}
+
+.comment-nick {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.nick-sm {
+  font-size: 25rpx;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.comment-text {
+  font-size: 27rpx;
+  color: #3a4146;
+  line-height: 1.66;
+  margin-top: 10rpx;
+  word-break: break-word;
+}
+
+.reply-to {
+  color: var(--primary);
+}
+
+.comment-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14rpx;
+}
+
+.comment-time {
+  font-size: 21rpx;
+  color: var(--text-3);
+}
+
+.comment-acts {
+  display: flex;
+  gap: 28rpx;
+}
+
+.mini-btn {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  font-size: 22rpx;
+  color: var(--text-3);
+}
+
+/* ---------------- 底部输入栏 ---------------- */
+
+.bottom-placeholder {
+  height: 140rpx;
+}
+
+.input-bar {
+  padding-top: 14rpx;
+}
+
+.reply-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-size: 22rpx;
+  border-radius: 999rpx;
+  padding: 6rpx 18rpx;
+  margin-bottom: 12rpx;
+}
+
+.reply-chip-x {
+  font-size: 20rpx;
+  opacity: 0.7;
+}
+
+.input-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.comment-input {
+  flex: 1;
+  height: 76rpx;
+  background: #f3f5f6;
+  border-radius: 38rpx;
+  padding: 0 28rpx;
+  font-size: 27rpx;
+  color: var(--text);
+}
+
+.send-btn {
+  height: 76rpx;
+  padding: 0 34rpx;
+  border-radius: 38rpx;
+  background: #e6ebec;
+  color: #a6b0b5;
+  font-size: 27rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.16s;
+}
+
+.send-btn.send-on {
+  background: var(--primary);
+  color: #fff;
+}

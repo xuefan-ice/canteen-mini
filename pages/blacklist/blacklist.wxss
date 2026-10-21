@@ -1,0 +1,56 @@
+.blacklist-page {
+  padding-bottom: 60rpx;
+}
+
+.tip {
+  font-size: 23rpx;
+  color: var(--text-3);
+  line-height: 1.7;
+  padding: 4rpx 8rpx 24rpx;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.bl-item {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  padding: 24rpx;
+}
+
+.bl-main {
+  overflow: hidden;
+}
+
+.bl-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.bl-sub {
+  font-size: 22rpx;
+  color: var(--text-3);
+  margin-top: 6rpx;
+}
+
+.bl-btn {
+  font-size: 24rpx;
+  color: var(--primary-dark);
+  border: 1rpx solid #cfe6e2;
+  border-radius: 999rpx;
+  padding: 10rpx 28rpx;
+  flex-shrink: 0;
+}
+
+.empty-sub {
+  font-size: 24rpx;
+  color: #b6bec5;
+  margin-top: 10rpx;
+  padding: 0 40rpx;
+  line-height: 1.6;
+}

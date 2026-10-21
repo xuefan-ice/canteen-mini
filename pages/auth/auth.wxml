@@ -1,0 +1,89 @@
+<view class="page auth-page">
+
+  <!-- 已认证 -->
+  <block wx:if="{{user.verified}}">
+    <view class="card card-pad done-card">
+      <view class="done-ico">🎓</view>
+      <view class="done-title">已完成学生身份认证</view>
+      <view class="done-sub">你的帖子和评价会显示「已认证」标识，同学更容易信任</view>
+    </view>
+
+    <view class="card info-list">
+      <view class="info-row">
+        <text class="info-label">姓名</text>
+        <text class="info-value">{{user.realName || '—'}}</text>
+      </view>
+      <view class="hr hr-indent"></view>
+      <view class="info-row">
+        <text class="info-label">学号</text>
+        <text class="info-value">{{user.studentId}}</text>
+      </view>
+      <view class="hr hr-indent"></view>
+      <view class="info-row">
+        <text class="info-label">校园邮箱</text>
+        <text class="info-value">{{user.email}}</text>
+      </view>
+    </view>
+
+    <view class="cancel-link" bindtap="cancelAuth">取消认证</view>
+  </block>
+
+  <!-- 未认证 -->
+  <block wx:else>
+    <view class="card card-pad intro">
+      <view class="intro-title">为什么要认证？</view>
+      <view class="intro-text">认证后你就是「本校真实同学」，评价更有说服力；同时也能减少小号刷评、恶意差评。校园集市这类产品都是靠这一步建立信任的。</view>
+      <view class="intro-note">姓名、学号仅用于核验身份，不会公开展示。</view>
+    </view>
+
+    <view class="card form">
+      <view class="form-row">
+        <text class="form-label">姓名</text>
+        <input
+          class="form-input"
+          value="{{realName}}"
+          placeholder="真实姓名"
+          placeholder-class="ph"
+          data-field="realName"
+          bindinput="onInput"
+        />
+      </view>
+      <view class="hr hr-indent"></view>
+
+      <view class="form-row">
+        <text class="form-label">学号</text>
+        <input
+          class="form-input"
+          value="{{studentId}}"
+          type="number"
+          placeholder="8-14 位数字"
+          placeholder-class="ph"
+          data-field="studentId"
+          bindinput="onInput"
+        />
+      </view>
+      <view class="hr hr-indent"></view>
+
+      <view class="form-row">
+        <text class="form-label">邮箱</text>
+        <input
+          class="form-input"
+          value="{{email}}"
+          placeholder="学校邮箱，如 xxx@xx.edu.cn"
+          placeholder-class="ph"
+          data-field="email"
+          bindinput="onInput"
+        />
+      </view>
+    </view>
+
+    <view class="submit-wrap">
+      <button
+        class="btn btn-primary {{submitting ? 'btn-disabled' : ''}}"
+        bindtap="submit"
+        disabled="{{submitting}}"
+      >{{submitting ? '认证中…' : '提交认证'}}</button>
+    </view>
+  </block>
+
+</view>

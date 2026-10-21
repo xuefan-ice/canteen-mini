@@ -1,0 +1,27 @@
+<view class="page blacklist-page">
+
+  <view class="tip">被拉黑的同学，TA 发的帖子不会再出现在你的论坛列表里。这个设置只影响你自己。</view>
+
+  <view wx:if="{{list.length === 0}}" class="empty">
+    <text class="empty-emoji">🚫</text>
+    <view>黑名单是空的</view>
+    <view class="empty-sub">在帖子右上角「···」里可以拉黑不想看的同学</view>
+  </view>
+
+  <view wx:else class="list">
+    <view class="bl-item card" wx:for="{{list}}" wx:key="openid">
+      <view class="avatar" style="background: {{item.color}}">{{item.initial}}</view>
+      <view class="bl-main flex1">
+        <view class="bl-name">{{item.nickName}}</view>
+        <view class="bl-sub">已拉黑 · 不展示其帖子</view>
+      </view>
+      <view
+        class="bl-btn"
+        data-openid="{{item.openid}}"
+        data-name="{{item.nickName}}"
+        bindtap="remove"
+      >移出</view>
+    </view>
+  </view>
+
+</view>

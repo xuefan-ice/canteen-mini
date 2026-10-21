@@ -1,29 +1,118 @@
-<view class="container">
-  <view class="profile-card">
-    <view class="avatar-wrap">
-      <view class="avatar-circle">
-        <image wx:if="{{hasUserInfo}}" class="avatar-img" src="{{userInfo.avatarUrl}}" mode="aspectFill" />
-        <text wx:else class="avatar-emoji">🍜</text>
+<view class="profile-page">
+
+  <!-- 头部：头像 + 等级 -->
+  <view class="hero">
+    <view class="user-row">
+      <view class="avatar avatar-lg avatar-ring" bindtap="changeAvatar">
+        <image wx:if="{{user.avatarUrl}}" class="avatar-img" src="{{user.avatarUrl}}" mode="aspectFill" />
+        <text wx:else>{{initial}}</text>
+        <view class="avatar-edit">✎</view>
+      </view>
+
+      <view class="user-main flex1">
+        <view class="name-row" bindtap="editNickname">
+          <text class="user-name">{{user.nickName}}</text>
+          <text wx:if="{{user.verified}}" class="verified-badge dark">已认证</text>
+          <text class="edit-ico">✎</text>
+        </view>
+
+        <view class="lv-row">
+          <text class="lv-tag">Lv{{level}}</text>
+          <text wx:if="{{!isMax}}" class="lv-tip">再获 {{remain}} 分升到 Lv{{level + 1}}</text>
+          <text wx:else class="lv-tip">已达最高等级</text>
+        </view>
+
+        <view class="lv-bar">
+          <view class="lv-fill" style="width: {{progress}}%"></view>
+        </view>
       </view>
     </view>
-    <view class="nickname">{{userInfo.nickName}}</view>
-    <view class="stats">
-      <text class="stat-item">发帖 {{postCount}} 篇</text>
-      <text class="stat-divider">|</text>
-      <text class="stat-item">获赞 0</text>
+
+    <view wx:if="{{!user.verified}}" class="auth-strip" bindtap="goAuth">
+      <text class="auth-ico">🎓</text>
+      <text class="auth-text">完成学生身份认证，让同学更信任你的评价</text>
+      <text class="auth-go">去认证 ›</text>
     </view>
-
-    <!-- 授权按钮：没登录时显示 -->
-    <button wx:if="{{!hasUserInfo}}" class="login-btn" bindtap="getUserProfile">
-      微信一键登录
-    </button>
   </view>
 
-  <view class="openid-card" wx:if="{{openid}}">
-    <view class="openid-label">微信身份标识（openid）</view>
-    <view class="openid-value">{{openid}}</view>
-    <view class="openid-tip">静默登录已完成，无需输入账号密码</view>
+  <!-- 数据统计 -->
+  <view class="stats card" bindtap="goMyPosts">
+    <view class="stat">
+      <view class="stat-num">{{postCount}}</view>
+      <view class="stat-label">发帖</view>
+    </view>
+    <view class="stat-line"></view>
+    <view class="stat">
+      <view class="stat-num">{{likeCount}}</view>
+      <view class="stat-label">获赞</view>
+    </view>
+    <view class="stat-line"></view>
+    <view class="stat">
+      <view class="stat-num">{{level}}</view>
+      <view class="stat-label">等级</view>
+    </view>
   </view>
 
-  <view class="todo">（第二阶段做等级、身份认证、黑名单）</view>
+  <!-- 菜单：账号相关 -->
+  <view class="menu card">
+    <view class="menu-item" bindtap="goAuth">
+      <text class="menu-ico">🎓</text>
+      <text class="menu-label flex1">学生身份认证</text>
+      <text class="menu-value">{{user.verified ? '已认证' : '未认证'}}</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="hr hr-indent"></view>
+
+    <view class="menu-item" bindtap="editNickname">
+      <text class="menu-ico">👤</text>
+      <text class="menu-label flex1">个人资料</text>
+      <text class="menu-value">{{user.nickName}}</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="hr hr-indent"></view>
+
+    <view class="menu-item" bindtap="goBlacklist">
+      <text class="menu-ico">🚫</text>
+      <text class="menu-label flex1">黑名单</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 菜单：关于 -->
+  <view class="menu card">
+    <view class="menu-item" data-type="rule" bindtap="goInfo">
+      <text class="menu-ico">📋</text>
+      <text class="menu-label flex1">谈论规范</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="hr hr-indent"></view>
+
+    <view class="menu-item" data-type="privacy" bindtap="goInfo">
+      <text class="menu-ico">🔒</text>
+      <text class="menu-label flex1">隐私协议</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="hr hr-indent"></view>
+
+    <view class="menu-item" data-type="about" bindtap="goInfo">
+      <text class="menu-ico">🍜</text>
+      <text class="menu-label flex1">关于我们</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 演示工具 -->
+  <view class="menu card">
+    <view class="menu-item" bindtap="resetDemo">
+      <text class="menu-ico">♻️</text>
+      <text class="menu-label flex1">重置演示数据</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <view class="footer">
+    <view class="footer-mode">{{dataModeText}}</view>
+    <view class="footer-ver">校食谈记 {{version}} · 软件工程课程作业</view>
+  </view>
+
 </view>

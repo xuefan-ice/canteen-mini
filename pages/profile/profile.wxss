@@ -1,61 +1,227 @@
-.profile-card {
-  background: #fff;
-  border-radius: 16rpx;
-  padding: 60rpx 24rpx;
-  text-align: center;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+.profile-page {
+  min-height: 100vh;
+  padding-bottom: 60rpx;
 }
-.avatar-wrap { display: flex; justify-content: center; }
-.avatar-circle {
-  width: 140rpx;
-  height: 140rpx;
+
+/* ---------------- 头部 ---------------- */
+
+.hero {
+  background: linear-gradient(180deg, #2e9e90 0%, #35a597 45%, #f4f6f7 100%);
+  padding: 32rpx 32rpx 40rpx;
+  border-radius: 0 0 40rpx 40rpx;
+}
+
+.user-row {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.avatar-ring {
+  border: 4rpx solid rgba(255, 255, 255, 0.5);
+  background: #fff;
+  color: var(--primary-dark);
+  position: relative;
+  box-shadow: 0 6rpx 18rpx rgba(20, 80, 72, 0.22);
+}
+
+.avatar-edit {
+  position: absolute;
+  right: -2rpx;
+  bottom: -2rpx;
+  width: 40rpx;
+  height: 40rpx;
   border-radius: 50%;
-  background: #EEF6F6;
-  border: 4rpx solid #5DA8A5;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-.avatar-emoji { font-size: 64rpx; }
-.avatar-img { width: 100%; height: 100%; }
-.nickname { font-size: 34rpx; font-weight: bold; margin: 24rpx 0 16rpx; color: #333; }
-.stats {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: 26rpx;
-  color: #888;
-}
-.stat-item { margin: 0 16rpx; }
-.stat-divider { color: #ddd; }
-
-.login-btn {
-  margin-top: 30rpx;
-  background: #5DA8A5;
-  color: #fff;
-  font-size: 28rpx;
-  border-radius: 44rpx;
-  padding: 0 60rpx;
-  line-height: 80rpx;
-}
-.login-btn::after { border: none; }
-
-.openid-card {
   background: #fff;
-  border-radius: 16rpx;
-  padding: 24rpx;
-  margin-top: 20rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+  color: var(--primary-dark);
+  font-size: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1rpx solid #dcebe8;
 }
-.openid-label { font-size: 24rpx; color: #999; margin-bottom: 10rpx; }
-.openid-value {
-  font-size: 24rpx;
-  color: #5DA8A5;
-  word-break: break-all;
-  font-family: monospace;
+
+.user-main {
+  min-width: 0;
+}
+
+.name-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.user-name {
+  font-size: 38rpx;
+  font-weight: 700;
+  color: #fff;
+  max-width: 300rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.verified-badge.dark {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.edit-ico {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.lv-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 12rpx;
+}
+
+.lv-tag {
+  font-size: 20rpx;
+  color: #2b6f66;
+  background: #fff;
+  border-radius: 6rpx;
+  padding: 2rpx 12rpx;
+  font-weight: 600;
   line-height: 1.5;
 }
-.openid-tip { font-size: 22rpx; color: #bbb; margin-top: 12rpx; }
 
-.todo { text-align: center; color: #ccc; font-size: 24rpx; margin-top: 40rpx; }
+.lv-tip {
+  font-size: 21rpx;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.lv-bar {
+  height: 10rpx;
+  border-radius: 5rpx;
+  background: rgba(255, 255, 255, 0.28);
+  margin-top: 12rpx;
+  overflow: hidden;
+}
+
+.lv-fill {
+  height: 100%;
+  border-radius: 5rpx;
+  background: #ffd9a8;
+  transition: width 0.4s ease;
+}
+
+/* 未认证提示条 */
+.auth-strip {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 28rpx;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 16rpx;
+  padding: 18rpx 20rpx;
+}
+
+.auth-ico {
+  font-size: 26rpx;
+}
+
+.auth-text {
+  flex: 1;
+  font-size: 22rpx;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.auth-go {
+  font-size: 22rpx;
+  color: var(--primary-dark);
+  flex-shrink: 0;
+}
+
+/* ---------------- 统计 ---------------- */
+
+.stats {
+  display: flex;
+  align-items: center;
+  margin: -20rpx 24rpx 0;
+  padding: 28rpx 0;
+  position: relative;
+  z-index: 2;
+}
+
+.stat {
+  flex: 1;
+  text-align: center;
+}
+
+.stat-num {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.stat-label {
+  font-size: 21rpx;
+  color: var(--text-3);
+  margin-top: 6rpx;
+}
+
+.stat-line {
+  width: 1rpx;
+  height: 48rpx;
+  background: var(--line);
+}
+
+/* ---------------- 菜单 ---------------- */
+
+.menu {
+  margin: 20rpx 24rpx 0;
+  overflow: hidden;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 28rpx;
+}
+
+.menu-ico {
+  font-size: 32rpx;
+}
+
+.menu-label {
+  font-size: 28rpx;
+  color: var(--text);
+}
+
+.menu-value {
+  font-size: 24rpx;
+  color: var(--text-3);
+  max-width: 220rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.menu-arrow {
+  font-size: 30rpx;
+  color: #ccd4d9;
+  line-height: 1;
+}
+
+/* ---------------- 底部 ---------------- */
+
+.footer {
+  text-align: center;
+  padding: 48rpx 0 20rpx;
+}
+
+.footer-mode {
+  font-size: 21rpx;
+  color: #b6bec5;
+}
+
+.footer-ver {
+  font-size: 21rpx;
+  color: #ccd4d9;
+  margin-top: 6rpx;
+}

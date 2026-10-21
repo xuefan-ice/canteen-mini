@@ -1,0 +1,110 @@
+<view class="page create-page">
+
+  <!-- 标题 + 正文 -->
+  <view class="card card-pad">
+    <input
+      class="title-input"
+      value="{{title}}"
+      placeholder="给帖子起个标题（4-40 字）"
+      placeholder-class="ph"
+      maxlength="40"
+      bindinput="onTitleInput"
+      cursor-spacing="24"
+    />
+    <view class="hr"></view>
+    <textarea
+      class="content-input"
+      value="{{content}}"
+      placeholder="今天吃了什么？好吃还是踩雷？说说你的真实体验，帮同学少走弯路～"
+      placeholder-class="ph"
+      maxlength="800"
+      auto-height
+      bindinput="onContentInput"
+      cursor-spacing="80"
+    />
+    <view class="counter">
+      <text class="{{content.length > 700 ? 'counter-warn' : ''}}">{{content.length}}</text>
+      <text class="counter-max">/800</text>
+    </view>
+  </view>
+
+  <!-- 图片 -->
+  <view class="card card-pad">
+    <view class="block-head">
+      <text class="block-title">添加图片</text>
+      <text class="block-hint">{{images.length}}/{{maxImages}}　选填，晒图更容易被点赞</text>
+    </view>
+
+    <view class="img-grid">
+      <view class="img-item" wx:for="{{images}}" wx:key="path">
+        <image class="img-thumb" src="{{item.path}}" mode="aspectFill" data-index="{{index}}" bindtap="previewImage" />
+        <view class="img-del" data-index="{{index}}" catchtap="removeImage">✕</view>
+      </view>
+
+      <view class="img-add press" wx:if="{{images.length < maxImages}}" bindtap="chooseImage">
+        <text class="img-add-plus">＋</text>
+        <text class="img-add-text">拍照/相册</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 标签 -->
+  <view class="card card-pad">
+    <view class="block-head">
+      <text class="block-title">添加标签</text>
+      <text class="block-hint">最多 {{maxTags}} 个，方便同学搜到你</text>
+    </view>
+    <view class="tag-wrap">
+      <view
+        wx:for="{{tagList}}"
+        wx:key="name"
+        class="chip {{item.on ? 'chip-on' : 'chip-outline'}}"
+        data-tag="{{item.name}}"
+        bindtap="onTagToggle"
+      >{{item.name}}</view>
+    </view>
+  </view>
+
+  <!-- 发布设置 -->
+  <view class="card">
+    <view class="switch-row">
+      <view class="switch-text">
+        <view class="switch-title">匿名发布</view>
+        <view class="switch-desc">昵称会显示为「匿名同学」，但后台仍可追溯</view>
+      </view>
+      <switch checked="{{anonymous}}" color="#2E9E90" data-field="anonymous" bindchange="onSwitch" />
+    </view>
+    <view class="hr hr-indent"></view>
+
+    <view class="switch-row">
+      <view class="switch-text">
+        <view class="switch-title">仅自己可见</view>
+        <view class="switch-desc">当作私人记录，别人在列表里看不到</view>
+      </view>
+      <switch checked="{{isPrivate}}" color="#2E9E90" data-field="isPrivate" bindchange="onSwitch" />
+    </view>
+    <view class="hr hr-indent"></view>
+
+    <view class="switch-row">
+      <view class="switch-text">
+        <view class="switch-title">此刻关闭评论</view>
+        <view class="switch-desc">发出去之后同学只能看，不能评论</view>
+      </view>
+      <switch checked="{{commentsClosed}}" color="#2E9E90" data-field="commentsClosed" bindchange="onSwitch" />
+    </view>
+  </view>
+
+  <view class="tip-line">
+    <text>发布即表示同意《谈论规范》，请勿发布广告、辱骂、不实信息</text>
+  </view>
+
+  <!-- 底部发布按钮 -->
+  <view class="fixed-bottom">
+    <button
+      class="btn btn-primary {{submitting ? 'btn-disabled' : ''}}"
+      bindtap="submit"
+      disabled="{{submitting}}"
+    >{{submitting ? '发布中…' : '发 布'}}</button>
+  </view>
+
+</view>

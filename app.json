@@ -3,22 +3,31 @@
     "pages/forum/forum",
     "pages/window/window",
     "pages/profile/profile",
-    "pages/post-detail/post-detail"
+    "pages/post-detail/post-detail",
+    "pages/post-create/post-create",
+    "pages/window-detail/window-detail",
+    "pages/message/message",
+    "pages/report/report",
+    "pages/auth/auth",
+    "pages/blacklist/blacklist",
+    "pages/info/info"
   ],
   "window": {
-    "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#5DA8A5",
+    "backgroundTextStyle": "dark",
+    "backgroundColor": "#F4F6F7",
+    "navigationBarBackgroundColor": "#FFFFFF",
     "navigationBarTitleText": "校食谈记",
-    "navigationBarTextStyle": "white"
+    "navigationBarTextStyle": "black"
   },
   "tabBar": {
-    "color": "#999999",
-    "selectedColor": "#5DA8A5",
-    "backgroundColor": "#ffffff",
+    "color": "#98A1AA",
+    "selectedColor": "#2E9E90",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/forum/forum",
-        "text": "论坛",
+        "text": "谈论",
         "iconPath": "images/forum.png",
         "selectedIconPath": "images/forum-active.png"
       },
@@ -36,6 +45,7 @@
       }
     ]
   },
+  "lazyCodeLoading": "requiredComponents",
   "sitemapLocation": "sitemap.json",
   "style": "v2"
 }

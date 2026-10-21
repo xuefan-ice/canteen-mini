@@ -1,43 +1,182 @@
-.header {
+/* 论坛页专属样式；帖子卡片里的通用块（昵称行、标题、图片、标签、骨架屏）
+   统一放在 app.wxss，详情页和窗口详情页也复用同一套。 */
+
+/* ---------------- 顶部：搜索 + 消息 ---------------- */
+
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
   display: flex;
   align-items: center;
-  padding: 20rpx 10rpx 30rpx;
+  gap: 16rpx;
+  padding: 20rpx 24rpx 12rpx;
+  background: rgba(244, 246, 247, 0.96);
 }
-.header-emoji { font-size: 40rpx; margin-right: 12rpx; }
-.header-title { font-size: 36rpx; font-weight: bold; color: #333; }
 
-.state-box {
-  text-align: center;
-  padding: 120rpx 0;
-  color: #999;
-  font-size: 28rpx;
+.search-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  height: 72rpx;
+  padding: 0 24rpx;
+  background: #fff;
+  border-radius: 36rpx;
+  box-shadow: 0 2rpx 10rpx rgba(24, 62, 57, 0.05);
 }
-.state-tip { font-size: 24rpx; color: #bbb; margin-top: 10rpx; }
+
+.search-ico {
+  font-size: 26rpx;
+  opacity: 0.55;
+}
+
+.search-input {
+  flex: 1;
+  font-size: 27rpx;
+  color: var(--text);
+}
+
+.search-ph {
+  color: #b6bec5;
+}
+
+.search-clear {
+  font-size: 24rpx;
+  color: #b6bec5;
+  padding: 0 6rpx;
+}
+
+.bell {
+  position: relative;
+  width: 72rpx;
+  height: 72rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 2rpx 10rpx rgba(24, 62, 57, 0.05);
+}
+
+.bell-ico {
+  font-size: 32rpx;
+}
+
+.bell-dot {
+  position: absolute;
+  top: -4rpx;
+  right: -6rpx;
+  min-width: 32rpx;
+  height: 32rpx;
+  padding: 0 6rpx;
+  border-radius: 16rpx;
+  background: #e2615f;
+  color: #fff;
+  font-size: 20rpx;
+  line-height: 32rpx;
+  text-align: center;
+  border: 2rpx solid var(--bg);
+}
+
+/* ---------------- 标签横滑 ---------------- */
+
+.tag-bar {
+  white-space: nowrap;
+  padding: 8rpx 0 16rpx;
+}
+
+.tag-bar-inner {
+  display: flex;
+  gap: 12rpx;
+  padding: 0 24rpx;
+  width: max-content;
+}
+
+/* ---------------- 列表 ---------------- */
+
+.list {
+  padding: 0 24rpx 180rpx;
+}
 
 .post-card {
   background: #fff;
-  border-radius: 16rpx;
-  padding: 24rpx;
+  border-radius: 24rpx;
+  padding: 26rpx 26rpx 8rpx;
   margin-bottom: 20rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+  box-shadow: 0 4rpx 20rpx rgba(24, 62, 57, 0.06);
 }
-.post-title {
-  font-size: 32rpx;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 12rpx;
-}
-.post-content {
-  font-size: 28rpx;
-  color: #666;
-  line-height: 1.6;
-  margin-bottom: 20rpx;
-}
-.post-meta {
+
+.post-head {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 18rpx;
+}
+
+.head-main {
+  overflow: hidden;
+}
+
+.skeleton-wrap {
+  padding-top: 8rpx;
+}
+
+.post-foot {
+  display: flex;
+  align-items: center;
+  gap: 40rpx;
+  margin-top: 18rpx;
+  padding: 14rpx 0 16rpx;
+  border-top: 1rpx solid var(--line);
+}
+
+.foot-btn {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
   font-size: 24rpx;
-  color: #999;
-  border-top: 1rpx solid #f0f0f0;
-  padding-top: 16rpx;
+  color: var(--text-3);
+  padding: 4rpx 0;
+}
+
+.foot-btn.on {
+  color: #e2615f;
+}
+
+.foot-ico {
+  font-size: 26rpx;
+}
+
+/* ---------------- 空状态 ---------------- */
+
+.empty-sub {
+  font-size: 24rpx;
+  color: #b6bec5;
+  margin-top: 10rpx;
+}
+
+/* ---------------- 悬浮发帖按钮 ---------------- */
+
+.fab {
+  position: fixed;
+  right: 36rpx;
+  bottom: calc(150rpx + env(safe-area-inset-bottom));
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 50%;
+  background: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12rpx 28rpx rgba(46, 158, 144, 0.36);
+  z-index: 40;
+}
+
+.fab-plus {
+  color: #fff;
+  font-size: 56rpx;
+  font-weight: 300;
+  line-height: 1;
+  margin-top: -4rpx;
 }

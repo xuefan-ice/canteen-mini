@@ -1,0 +1,133 @@
+<view class="page-flush" wx:if="{{win}}">
+
+  <!-- 封面 -->
+  <view
+    class="hero emoji-cover"
+    style="background: linear-gradient(135deg, {{win.g1}}, {{win.g2}})"
+  >
+    <text class="hero-emoji">{{win.emoji}}</text>
+    <view class="hero-mask">
+      <view class="hero-name">{{win.name}}</view>
+      <view class="hero-sub">{{win.canteen}} · {{win.category}} · 人均 ¥{{win.avgPrice}}</view>
+    </view>
+  </view>
+
+  <view class="content">
+
+    <!-- 关键信息 -->
+    <view class="card card-pad info">
+      <view class="info-row">
+        <view class="info-item">
+          <view class="info-num">{{win.rating}}<text class="info-unit">分</text></view>
+          <view class="info-label">同学评分</view>
+        </view>
+        <view class="info-line"></view>
+        <view class="info-item">
+          <view class="info-num">¥{{win.avgPrice}}</view>
+          <view class="info-label">人均</view>
+        </view>
+        <view class="info-line"></view>
+        <view class="info-item">
+          <view class="info-num">{{win.commentCount}}</view>
+          <view class="info-label">条评价</view>
+        </view>
+      </view>
+
+      <view class="hr"></view>
+
+      <view class="desc-row">
+        <text class="desc-label">位置</text>
+        <text class="desc-value">{{win.desc}}</text>
+      </view>
+
+      <view class="desc-row" bindtap="callPhone">
+        <text class="desc-label">电话</text>
+        <text class="desc-value link">{{win.phone}}</text>
+        <text class="call-btn">拨打</text>
+      </view>
+
+      <view class="flavor-row" wx:if="{{win.flavor.length > 0}}">
+        <text class="tag" wx:for="{{win.flavor}}" wx:key="*this">{{item}}</text>
+      </view>
+    </view>
+
+    <!-- 菜单 -->
+    <view class="card card-pad">
+      <view class="block-head">
+        <text class="block-title">窗口菜单</text>
+        <text class="block-hint">{{win.menu.length}} 个菜品</text>
+      </view>
+
+      <view class="menu-item" wx:for="{{win.menu}}" wx:key="name">
+        <view class="menu-name-row">
+          <text class="menu-name">{{item.name}}</text>
+          <text wx:if="{{item.hot}}" class="hot-badge">热销</text>
+        </view>
+        <view class="menu-price">
+          <text class="price-num">¥{{item.price}}</text>
+          <text wx:if="{{item.unit}}" class="price-unit">{{item.unit}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 我有话说 -->
+    <view class="card card-pad say-card">
+      <view class="block-head">
+        <text class="block-title">我有话说</text>
+        <text class="block-hint" bindtap="goReport">举报该窗口 ›</text>
+      </view>
+
+      <view class="say-row">
+        <textarea
+          class="say-input"
+          value="{{content}}"
+          placeholder="这个窗口怎么样？价格、口味、阿姨的手速…"
+          placeholder-class="ph"
+          maxlength="200"
+          auto-height
+          bindinput="onInput"
+          cursor-spacing="40"
+        />
+      </view>
+
+      <view class="say-foot">
+        <text class="say-count">{{content.length}}/200</text>
+        <view class="say-btn {{content ? 'on' : ''}}" bindtap="send">
+          {{sending ? '发送中…' : '发表'}}
+        </view>
+      </view>
+    </view>
+
+    <!-- 评价列表 -->
+    <view class="block-head list-head">
+      <text class="block-title">同学评价</text>
+      <text class="block-hint">{{comments.length}} 条</text>
+    </view>
+
+    <view wx:if="{{comments.length === 0}}" class="empty">
+      <text class="empty-emoji">💬</text>
+      <view>还没有人评价这个窗口</view>
+      <view class="empty-sub">你的第一条评价会帮到很多人</view>
+    </view>
+
+    <view class="review" wx:for="{{comments}}" wx:key="_id">
+      <view class="avatar avatar-sm" style="background: {{item.color}}">{{item.initial}}</view>
+      <view class="review-main flex1">
+        <view class="review-nick">
+          <text class="nick-sm">{{item.displayName}}</text>
+          <text class="lv-badge">Lv{{item.author.level || 1}}</text>
+        </view>
+        <view class="review-text">{{item.content}}</view>
+        <view class="review-time">{{item.timeText}}</view>
+      </view>
+    </view>
+
+    <view class="bottom-space"></view>
+  </view>
+
+</view>
+
+<view wx:else class="empty">
+  <text class="empty-emoji">🏪</text>
+  <view>{{loading ? '加载中…' : '窗口不存在'}}</view>
+</view>

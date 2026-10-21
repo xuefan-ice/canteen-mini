@@ -1,8 +1,86 @@
-<view class="container">
-  <view class="header">🏪 食堂窗口</view>
-  <view class="window-card" wx:for="{{windowList}}" wx:key="id">
-    <view class="win-name">{{item.name}}</view>
-    <view class="win-desc">{{item.desc}}</view>
+<view class="page-flush">
+
+  <!-- 顶部：食堂切换 -->
+  <view class="switch-head">
+    <view class="seg">
+      <view
+        wx:for="{{canteens}}"
+        wx:key="*this"
+        class="seg-item {{canteen === item ? 'seg-on' : ''}}"
+        data-canteen="{{item}}"
+        bindtap="onCanteenTap"
+      >{{item}}</view>
+    </view>
+    <view class="summary">{{summary}}</view>
   </view>
-  <view class="todo">（第二阶段再做一/二食堂切换和菜单）</view>
+
+  <!-- 主体：左侧分类 + 右侧窗口列表 -->
+  <view class="body">
+
+    <view class="nav">
+      <view class="nav-inner">
+        <view
+          wx:for="{{categories}}"
+          wx:key="*this"
+          class="nav-item {{category === item ? 'nav-on' : ''}}"
+          data-category="{{item}}"
+          bindtap="onCategoryTap"
+        >{{item}}</view>
+      </view>
+    </view>
+
+    <view class="win-list">
+
+      <view wx:if="{{loading}}" class="skeleton-wrap">
+        <view class="skeleton" wx:for="{{[1,2,3]}}" wx:key="*this">
+          <view class="sk-line sk-1"></view>
+          <view class="sk-line sk-2"></view>
+          <view class="sk-line sk-3"></view>
+        </view>
+      </view>
+
+      <view wx:elif="{{list.length === 0}}" class="empty">
+        <text class="empty-emoji">🏪</text>
+        <view>这个分类下还没有窗口</view>
+      </view>
+
+      <block wx:else>
+        <view
+          class="win-card press fade-in"
+          wx:for="{{list}}"
+          wx:key="_id"
+          data-id="{{item._id}}"
+          bindtap="goDetail"
+        >
+          <view
+            class="win-cover emoji-cover"
+            style="background: linear-gradient(135deg, {{item.g1}}, {{item.g2}})"
+          >
+            <text class="win-emoji">{{item.emoji}}</text>
+          </view>
+
+          <view class="win-main flex1">
+            <view class="win-name-row">
+              <text class="win-name ellipsis">{{item.name}}</text>
+              <text class="win-rating">★ {{item.rating}}</text>
+            </view>
+
+            <view class="win-desc ellipsis-2">{{item.desc}}</view>
+
+            <view class="win-tags">
+              <text class="tag tag-plain" wx:for="{{item.tags}}" wx:for-item="t" wx:key="*this">{{t}}</text>
+            </view>
+
+            <view class="win-foot">
+              <text class="win-price">人均 ¥{{item.avgPrice}}</text>
+              <text class="win-comments">{{item.commentCount}} 条评价 ›</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="loading-tip">— 共 {{list.length}} 个窗口 —</view>
+      </block>
+    </view>
+  </view>
+
 </view>

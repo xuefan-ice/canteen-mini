@@ -1,0 +1,294 @@
+/* ---------------- 封面 ---------------- */
+
+.hero {
+  position: relative;
+  height: 320rpx;
+  border-radius: 0 0 36rpx 36rpx;
+  overflow: hidden;
+}
+
+.hero-emoji {
+  font-size: 140rpx;
+  opacity: 0.9;
+}
+
+.hero-mask {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 60rpx 32rpx 26rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.9) 70%);
+}
+
+.hero-name {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #202325;
+}
+
+.hero-sub {
+  font-size: 24rpx;
+  color: var(--text-2);
+  margin-top: 6rpx;
+}
+
+/* ---------------- 内容区 ---------------- */
+
+.content {
+  padding: 24rpx 24rpx 40rpx;
+}
+
+/* ---------------- 关键信息 ---------------- */
+
+.info-row {
+  display: flex;
+  align-items: center;
+}
+
+.info-item {
+  flex: 1;
+  text-align: center;
+}
+
+.info-num {
+  font-size: 38rpx;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+.info-unit {
+  font-size: 22rpx;
+  font-weight: 400;
+  margin-left: 2rpx;
+}
+
+.info-label {
+  font-size: 21rpx;
+  color: var(--text-3);
+  margin-top: 6rpx;
+}
+
+.info-line {
+  width: 1rpx;
+  height: 56rpx;
+  background: var(--line);
+}
+
+.desc-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 20rpx;
+  padding: 18rpx 0;
+}
+
+.desc-label {
+  font-size: 25rpx;
+  color: var(--text-3);
+  width: 70rpx;
+  flex-shrink: 0;
+}
+
+.desc-value {
+  flex: 1;
+  font-size: 26rpx;
+  color: var(--text-2);
+  line-height: 1.6;
+}
+
+.desc-value.link {
+  color: var(--primary-dark);
+}
+
+.call-btn {
+  font-size: 22rpx;
+  color: var(--primary-dark);
+  background: var(--primary-soft);
+  border-radius: 999rpx;
+  padding: 4rpx 18rpx;
+  flex-shrink: 0;
+}
+
+.flavor-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  padding-top: 6rpx;
+}
+
+/* ---------------- 区块标题 ---------------- */
+
+.block-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.block-title {
+  font-size: 29rpx;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.block-hint {
+  font-size: 22rpx;
+  color: var(--text-3);
+}
+
+.list-head {
+  margin: 34rpx 4rpx 14rpx;
+}
+
+/* ---------------- 菜单 ---------------- */
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.menu-item:last-child {
+  border-bottom: none;
+  padding-bottom: 4rpx;
+}
+
+.menu-name-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.menu-name {
+  font-size: 27rpx;
+  color: var(--text);
+}
+
+.hot-badge {
+  font-size: 19rpx;
+  color: #fff;
+  background: #f0873f;
+  border-radius: 4rpx;
+  padding: 2rpx 8rpx;
+  line-height: 1.4;
+}
+
+.menu-price {
+  display: flex;
+  align-items: baseline;
+  gap: 4rpx;
+}
+
+.price-num {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.price-unit {
+  font-size: 19rpx;
+  color: var(--text-3);
+}
+
+/* ---------------- 我有话说 ---------------- */
+
+.say-card {
+  margin-top: 20rpx;
+}
+
+.say-row {
+  background: #f6f8f8;
+  border-radius: 18rpx;
+  padding: 20rpx 22rpx;
+}
+
+.say-input {
+  width: 100%;
+  min-height: 110rpx;
+  font-size: 27rpx;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.say-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14rpx;
+}
+
+.say-count {
+  font-size: 21rpx;
+  color: #b6bec5;
+}
+
+.say-btn {
+  height: 64rpx;
+  padding: 0 36rpx;
+  border-radius: 32rpx;
+  background: #e6ebec;
+  color: #a6b0b5;
+  font-size: 26rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.16s;
+}
+
+.say-btn.on {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* ---------------- 评价 ---------------- */
+
+.review {
+  display: flex;
+  gap: 16rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}
+
+.review-main {
+  overflow: hidden;
+}
+
+.review-nick {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.nick-sm {
+  font-size: 25rpx;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.review-text {
+  font-size: 27rpx;
+  color: #3a4146;
+  line-height: 1.66;
+  margin-top: 10rpx;
+  word-break: break-word;
+}
+
+.review-time {
+  font-size: 21rpx;
+  color: var(--text-3);
+  margin-top: 12rpx;
+}
+
+.bottom-space {
+  height: 40rpx;
+}
+
+.empty-sub {
+  font-size: 24rpx;
+  color: #b6bec5;
+  margin-top: 10rpx;
+}

@@ -1,0 +1,137 @@
+/* ---------------- 顶部 tab ---------------- */
+
+.tabs {
+  display: flex;
+  gap: 48rpx;
+  padding: 8rpx 32rpx 20rpx;
+  background: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 16rpx 0;
+  font-size: 30rpx;
+  color: var(--text-3);
+}
+
+.tab-on {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.tab-on::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 44rpx;
+  height: 6rpx;
+  border-radius: 3rpx;
+  background: var(--primary);
+}
+
+.tab-num {
+  font-size: 20rpx;
+  color: #fff;
+  background: #e2615f;
+  border-radius: 999rpx;
+  padding: 0 10rpx;
+  line-height: 28rpx;
+}
+
+/* ---------------- 列表 ---------------- */
+
+.msg-list {
+  padding: 16rpx 24rpx 40rpx;
+}
+
+.msg-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 18rpx;
+  background: #fff;
+  border-radius: 22rpx;
+  padding: 26rpx 24rpx;
+  margin-bottom: 16rpx;
+  position: relative;
+}
+
+.msg-item.unread {
+  background: #f7fcfb;
+  box-shadow: inset 3rpx 0 0 var(--primary);
+}
+
+.msg-main {
+  overflow: hidden;
+}
+
+.msg-top {
+  display: flex;
+  align-items: baseline;
+  gap: 10rpx;
+}
+
+.msg-name {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: var(--text);
+  max-width: 240rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.msg-act {
+  font-size: 24rpx;
+  color: var(--text-3);
+}
+
+.msg-time {
+  font-size: 21rpx;
+  color: #bcc4c9;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.msg-post {
+  font-size: 24rpx;
+  color: var(--primary-dark);
+  margin-top: 10rpx;
+}
+
+.msg-quote {
+  font-size: 25rpx;
+  color: var(--text-2);
+  background: #f6f8f8;
+  border-radius: 12rpx;
+  padding: 14rpx 18rpx;
+  margin-top: 12rpx;
+}
+
+.dot {
+  position: absolute;
+  top: 24rpx;
+  right: 22rpx;
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: #e2615f;
+}
+
+/* 未读时把时间往左让一点，避免和红点重叠 */
+.msg-item.unread .msg-time {
+  margin-right: 26rpx;
+}
+
+.empty-sub {
+  font-size: 24rpx;
+  color: #b6bec5;
+  margin-top: 10rpx;
+}

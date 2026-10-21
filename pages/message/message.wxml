@@ -1,0 +1,53 @@
+<view class="page-flush msg-page">
+
+  <!-- 顶部两个 tab -->
+  <view class="tabs">
+    <view class="tab {{tab === 'like' ? 'tab-on' : ''}}" data-tab="like" bindtap="onTabTap">
+      <text>赞</text>
+      <text wx:if="{{likeCount > 0}}" class="tab-num">{{likeCount}}</text>
+    </view>
+    <view class="tab {{tab === 'comment' ? 'tab-on' : ''}}" data-tab="comment" bindtap="onTabTap">
+      <text>评论</text>
+      <text wx:if="{{commentCount > 0}}" class="tab-num">{{commentCount}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-tip">加载中…</view>
+
+  <!-- 空状态 -->
+  <view wx:elif="{{list.length === 0}}" class="empty">
+    <text class="empty-emoji">{{tab === 'like' ? '🤍' : '💬'}}</text>
+    <view>{{tab === 'like' ? '还没有赞的消息' : '还没有回复消息'}}</view>
+    <view class="empty-sub">多发帖、多和同学互动，这里就热闹了</view>
+  </view>
+
+  <!-- 消息列表 -->
+  <view wx:else class="msg-list">
+    <view
+      class="msg-item {{item.read ? '' : 'unread'}}"
+      wx:for="{{list}}"
+      wx:key="_id"
+      data-id="{{item.postId}}"
+      bindtap="goPost"
+    >
+      <view class="avatar" style="background: {{item.color}}">{{item.initial}}</view>
+
+      <view class="msg-main flex1">
+        <view class="msg-top">
+          <text class="msg-name">{{item.from.nickName}}</text>
+          <text class="msg-act">{{item.actionText}}</text>
+          <text class="msg-time">{{item.timeText}}</text>
+        </view>
+
+        <view class="msg-post ellipsis">{{item.postTitle}}</view>
+
+        <view wx:if="{{item.type === 'comment'}}" class="msg-quote ellipsis">{{item.content}}</view>
+      </view>
+
+      <view wx:if="{{!item.read}}" class="dot"></view>
+    </view>
+  </view>
+
+  <view wx:if="{{list.length > 0}}" class="loading-tip">— 没有更多消息了 —</view>
+
+</view>

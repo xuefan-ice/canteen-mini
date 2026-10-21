@@ -1,7 +1,160 @@
-<view class="container" wx:if="{{post}}">
-  <view class="detail-title">{{post.title}}</view>
-  <view class="detail-meta">{{post.author}} · {{post.createTimeText}}</view>
-  <view class="detail-content">{{post.content}}</view>
-  <view class="divider"></view>
-  <view class="comment-tip">（评论功能第二阶段做）</view>
+<view class="page detail-page">
+
+  <!-- 加载中 -->
+  <view wx:if="{{loading}}" class="skeleton-wrap">
+    <view class="skeleton">
+      <view class="sk-line sk-1"></view>
+      <view class="sk-line sk-2"></view>
+      <view class="sk-line sk-3"></view>
+    </view>
+  </view>
+
+  <block wx:elif="{{post}}">
+
+    <!-- 帖子主体 -->
+    <view class="card card-pad post">
+
+      <view class="author-row">
+        <view class="avatar" style="background: {{post.authorColor}}">
+          <image
+            wx:if="{{post.author.avatarUrl && !post.anonymous}}"
+            class="avatar-img"
+            src="{{post.author.avatarUrl}}"
+            mode="aspectFill"
+          />
+          <text wx:else>{{post.authorInitial}}</text>
+        </view>
+        <view class="author-main flex1">
+          <view class="nick-row">
+            <text class="nick">{{post.displayName}}</text>
+            <text class="lv-badge">Lv{{post.author.level || 1}}</text>
+            <text wx:if="{{post.author.verified && !post.anonymous}}" class="verified-badge">已认证</text>
+            <text wx:if="{{post.isPrivate}}" class="private-badge">仅自己可见</text>
+          </view>
+          <view class="time-row">{{post.timeText}}</view>
+        </view>
+        <view class="more-btn" bindtap="onMore">···</view>
+      </view>
+
+      <view class="post-title">{{post.title}}</view>
+      <view class="post-content">{{post.content}}</view>
+
+      <view class="img-row" wx:if="{{post.images.length > 0}}">
+        <block wx:for="{{post.images}}" wx:for-item="img" wx:for-index="i" wx:key="index">
+          <image
+            wx:if="{{img.url}}"
+            class="thumb"
+            src="{{img.url}}"
+            mode="aspectFill"
+            data-index="{{i}}"
+            bindtap="previewImage"
+          />
+          <view
+            wx:else
+            class="thumb emoji-cover"
+            style="background: linear-gradient(135deg, {{img.g1}}, {{img.g2}})"
+          >{{img.emoji}}</view>
+        </block>
+      </view>
+
+      <view class="tag-row" wx:if="{{post.tags.length > 0}}">
+        <text class="tag" wx:for="{{post.tags}}" wx:for-item="t" wx:key="*this">#{{t}}</text>
+      </view>
+
+      <view class="stat-row">
+        <text>{{post.likeText}} 人觉得有用</text>
+        <text>{{post.commentText}} 条评论</text>
+      </view>
+    </view>
+
+    <!-- 操作条 -->
+    <view class="action-bar card">
+      <button class="action-btn" open-type="share">
+        <text class="action-ico">📤</text>
+        <text>分享</text>
+      </button>
+      <view class="action-divider"></view>
+      <view class="action-btn {{post.liked ? 'liked' : ''}}" bindtap="onLike">
+        <text class="action-ico">{{post.liked ? '❤️' : '🤍'}}</text>
+        <text>{{post.liked ? '已赞' : '点赞'}}</text>
+      </view>
+      <view class="action-divider"></view>
+      <view class="action-btn" bindtap="goReport">
+        <text class="action-ico">🚩</text>
+        <text>举报</text>
+      </view>
+    </view>
+
+    <!-- 评论区 -->
+    <view class="comment-section">
+      <view class="comment-head">
+        <text class="comment-title">全部评论</text>
+        <text class="comment-count">{{post.commentCount || 0}}</text>
+      </view>
+
+      <view wx:if="{{commentsClosed}}" class="closed-tip">作者已关闭这条帖子的评论</view>
+
+      <view wx:if="{{comments.length === 0}}" class="empty">
+        <text class="empty-emoji">💬</text>
+        <view>还没有人评论</view>
+        <view class="empty-sub">来抢个沙发吧</view>
+      </view>
+
+      <view class="comment" wx:for="{{comments}}" wx:key="_id">
+        <view class="avatar avatar-sm" style="background: {{item.color}}">{{item.initial}}</view>
+        <view class="comment-main flex1">
+          <view class="comment-nick">
+            <text class="nick-sm">{{item.displayName}}</text>
+            <text class="lv-badge">Lv{{item.author.level || 1}}</text>
+          </view>
+          <view class="comment-text">
+            <text wx:if="{{item.replyTo}}" class="reply-to">回复 @{{item.replyTo}}：</text>{{item.content}}
+          </view>
+          <view class="comment-foot">
+            <text class="comment-time">{{item.timeText}}</text>
+            <view class="comment-acts">
+              <view class="mini-btn" data-id="{{item._id}}" bindtap="onLikeComment">
+                <text>👍</text><text>{{item.likeText}}</text>
+              </view>
+              <view class="mini-btn" data-name="{{item.displayName}}" bindtap="onReply">
+                <text>↩︎ 回复</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="bottom-placeholder"></view>
+
+    <!-- 底部输入栏 -->
+    <view class="fixed-bottom input-bar">
+      <view wx:if="{{replyTo}}" class="reply-chip" catchtap="cancelReply">
+        <text>回复 @{{replyTo}}</text>
+        <text class="reply-chip-x">✕</text>
+      </view>
+      <view class="input-row">
+        <input
+          class="comment-input"
+          value="{{commentText}}"
+          placeholder="{{commentsClosed ? '作者已关闭评论' : '说点什么…'}}"
+          placeholder-class="ph"
+          focus="{{inputFocus}}"
+          disabled="{{commentsClosed}}"
+          confirm-type="send"
+          bindinput="onInput"
+          bindconfirm="sendComment"
+          cursor-spacing="20"
+        />
+        <view class="send-btn {{commentText ? 'send-on' : ''}}" bindtap="sendComment">发送</view>
+      </view>
+    </view>
+
+  </block>
+
+  <view wx:else class="empty">
+    <text class="empty-emoji">🍽️</text>
+    <view>帖子不存在或已被删除</view>
+  </view>
+
 </view>

@@ -1,11 +1,184 @@
-.header { font-size: 36rpx; font-weight: bold; padding: 20rpx 10rpx 30rpx; color: #333; }
-.window-card {
-  background: #fff;
-  border-radius: 16rpx;
-  padding: 24rpx;
-  margin-bottom: 20rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+/* ---------------- 顶部食堂切换 ---------------- */
+
+.switch-head {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bg);
+  padding: 24rpx 24rpx 16rpx;
 }
-.win-name { font-size: 30rpx; font-weight: bold; color: #333; margin-bottom: 8rpx; }
-.win-desc { font-size: 26rpx; color: #888; }
-.todo { text-align: center; color: #ccc; font-size: 24rpx; margin-top: 40rpx; }
+
+.seg {
+  display: flex;
+  background: #eaeeef;
+  border-radius: 40rpx;
+  padding: 6rpx;
+}
+
+.seg-item {
+  flex: 1;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  color: var(--text-2);
+  border-radius: 34rpx;
+  transition: all 0.18s;
+}
+
+.seg-on {
+  background: #fff;
+  color: var(--primary-dark);
+  font-weight: 600;
+  box-shadow: 0 2rpx 8rpx rgba(24, 62, 57, 0.1);
+}
+
+.summary {
+  font-size: 22rpx;
+  color: var(--text-3);
+  margin-top: 14rpx;
+  padding-left: 8rpx;
+}
+
+/* ---------------- 主体布局 ---------------- */
+
+.body {
+  display: flex;
+  gap: 20rpx;
+  padding: 0 24rpx 60rpx;
+  align-items: flex-start;
+}
+
+/* 左侧分类：跟着页面滚但会吸顶 */
+.nav {
+  width: 148rpx;
+  flex-shrink: 0;
+}
+
+.nav-inner {
+  position: sticky;
+  top: 190rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 10rpx 0;
+  box-shadow: 0 4rpx 20rpx rgba(24, 62, 57, 0.05);
+}
+
+.nav-item {
+  padding: 24rpx 8rpx;
+  text-align: center;
+  font-size: 25rpx;
+  color: var(--text-2);
+  position: relative;
+}
+
+.nav-on {
+  color: var(--primary-dark);
+  font-weight: 600;
+  background: var(--primary-soft);
+}
+
+.nav-on::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6rpx;
+  height: 32rpx;
+  border-radius: 0 4rpx 4rpx 0;
+  background: var(--primary);
+}
+
+/* ---------------- 窗口卡片 ---------------- */
+
+.win-list {
+  flex: 1;
+  min-width: 0;
+}
+
+.win-card {
+  display: flex;
+  gap: 20rpx;
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 20rpx;
+  margin-bottom: 18rpx;
+  box-shadow: 0 4rpx 20rpx rgba(24, 62, 57, 0.06);
+}
+
+.win-cover {
+  width: 150rpx;
+  height: 150rpx;
+  border-radius: 18rpx;
+  flex-shrink: 0;
+}
+
+.win-emoji {
+  font-size: 68rpx;
+}
+
+.win-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 4rpx 0;
+  overflow: hidden;
+}
+
+.win-name-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12rpx;
+}
+
+.win-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--text);
+  max-width: 240rpx;
+}
+
+.win-rating {
+  font-size: 22rpx;
+  color: #e8963c;
+  flex-shrink: 0;
+}
+
+.win-desc {
+  font-size: 23rpx;
+  color: var(--text-3);
+  line-height: 1.5;
+  margin-top: 6rpx;
+}
+
+.win-tags {
+  display: flex;
+  gap: 8rpx;
+  margin-top: 8rpx;
+  overflow: hidden;
+}
+
+.win-tags .tag {
+  font-size: 20rpx;
+  padding: 2rpx 12rpx;
+}
+
+.win-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10rpx;
+}
+
+.win-price {
+  font-size: 24rpx;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.win-comments {
+  font-size: 21rpx;
+  color: var(--text-3);
+}

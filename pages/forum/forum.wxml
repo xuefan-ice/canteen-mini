@@ -1,24 +1,136 @@
-<view class="container">
-  <view class="header">
-    <text class="header-emoji">🍜</text>
-    <text class="header-title">校食谈记 · 论坛</text>
-  </view>
+<!-- 论坛列表页：搜索 + 标签筛选 + 图文卡片 + 点赞评论 -->
+<view class="page-flush">
 
-  <view wx:if="{{loading}}" class="state-box">加载中...</view>
-
-  <view wx:elif="{{postList.length === 0}}" class="state-box">
-    <view>暂无帖子</view>
-    <view class="state-tip">请先在云开发控制台 posts 集合里插入数据</view>
-  </view>
-
-  <view wx:else>
-    <view class="post-card" wx:for="{{postList}}" wx:key="_id" bindtap="goDetail" data-id="{{item._id}}">
-      <view class="post-title">{{item.title}}</view>
-      <view class="post-content">{{item.content}}</view>
-      <view class="post-meta">
-        <text class="post-author">{{item.author || '匿名同学'}}</text>
-        <text class="post-time">{{item.createTimeText || '刚刚'}}</text>
-      </view>
+  <!-- 顶部：搜索框 + 消息入口 -->
+  <view class="top-bar">
+    <view class="search-box">
+      <text class="search-ico">🔍</text>
+      <input
+        class="search-input"
+        value="{{keyword}}"
+        placeholder="搜菜品、窗口、关键词"
+        placeholder-class="search-ph"
+        confirm-type="search"
+        bindinput="onKeywordInput"
+      />
+      <text wx:if="{{keyword}}" class="search-clear" bindtap="onClearKeyword">✕</text>
+    </view>
+    <view class="bell" bindtap="goMessage">
+      <text class="bell-ico">🔔</text>
+      <text wx:if="{{unread > 0}}" class="bell-dot">{{unread > 99 ? '99+' : unread}}</text>
     </view>
   </view>
+
+  <!-- 标签横滑筛选 -->
+  <scroll-view class="tag-bar" scroll-x enable-flex show-scrollbar="{{false}}">
+    <view class="tag-bar-inner">
+      <view
+        wx:for="{{tags}}"
+        wx:key="*this"
+        class="chip {{tag === item ? 'chip-on' : 'chip-outline'}}"
+        data-tag="{{item}}"
+        bindtap="onTagTap"
+      >{{item}}</view>
+    </view>
+  </scroll-view>
+
+  <!-- 帖子列表 -->
+  <view class="list">
+
+    <view wx:if="{{loading}}" class="skeleton-wrap">
+      <view class="skeleton" wx:for="{{[1,2,3]}}" wx:key="*this">
+        <view class="sk-line sk-1"></view>
+        <view class="sk-line sk-2"></view>
+        <view class="sk-line sk-3"></view>
+      </view>
+    </view>
+
+    <view wx:elif="{{posts.length === 0}}" class="empty">
+      <text class="empty-emoji">🍽️</text>
+      <view>{{keyword ? '没有搜到相关帖子' : '这个标签下还没有帖子'}}</view>
+      <view class="empty-sub">换个关键词，或者发第一条</view>
+    </view>
+
+    <block wx:else>
+      <view
+        class="post-card press fade-in"
+        wx:for="{{posts}}"
+        wx:key="_id"
+        data-id="{{item._id}}"
+        bindtap="goDetail"
+      >
+        <!-- 作者行 -->
+        <view class="post-head">
+          <view class="avatar" style="background: {{item.authorColor}}">
+            <image
+              wx:if="{{item.author.avatarUrl && !item.anonymous}}"
+              class="avatar-img"
+              src="{{item.author.avatarUrl}}"
+              mode="aspectFill"
+            />
+            <text wx:else>{{item.authorInitial}}</text>
+          </view>
+          <view class="head-main flex1">
+            <view class="nick-row">
+              <text class="nick ellipsis">{{item.displayName}}</text>
+              <text class="lv-badge">Lv{{item.author.level || 1}}</text>
+              <text wx:if="{{item.author.verified && !item.anonymous}}" class="verified-badge">已认证</text>
+            </view>
+            <view class="time-row">{{item.timeText}}</view>
+          </view>
+          <view class="more-btn" catchtap="onMore" data-id="{{item._id}}">···</view>
+        </view>
+
+        <!-- 正文 -->
+        <view class="post-title">{{item.title}}</view>
+        <view class="post-body ellipsis-3">{{item.content}}</view>
+
+        <!-- 图片（用户上传的显示真图，演示数据用渐变色块） -->
+        <view class="img-row" wx:if="{{item.images.length > 0}}">
+          <block wx:for="{{item.images}}" wx:for-item="img" wx:key="index">
+            <image wx:if="{{img.url}}" class="thumb" src="{{img.url}}" mode="aspectFill" />
+            <view
+              wx:else
+              class="thumb emoji-cover"
+              style="background: linear-gradient(135deg, {{img.g1}}, {{img.g2}})"
+            >{{img.emoji}}</view>
+          </block>
+        </view>
+
+        <!-- 标签 -->
+        <view class="tag-row" wx:if="{{item.tags.length > 0}}">
+          <text class="tag" wx:for="{{item.tags}}" wx:for-item="t" wx:key="*this">#{{t}}</text>
+        </view>
+
+        <!-- 底部操作 -->
+        <view class="post-foot">
+          <view
+            class="foot-btn {{item.liked ? 'on' : ''}}"
+            catchtap="onLike"
+            data-id="{{item._id}}"
+          >
+            <text class="foot-ico">{{item.liked ? '❤️' : '🤍'}}</text>
+            <text>{{item.likeText}}</text>
+          </view>
+          <view class="foot-btn" catchtap="goDetail" data-id="{{item._id}}">
+            <text class="foot-ico">💬</text>
+            <text>{{item.commentText}}</text>
+          </view>
+          <view class="foot-btn" catchtap="onMore" data-id="{{item._id}}">
+            <text class="foot-ico">⋯</text>
+            <text>更多</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{loadingMore}}" class="loading-tip">正在加载…</view>
+      <view wx:elif="{{!hasMore && posts.length >= 4}}" class="loading-tip">— 到底啦，去食堂看看吧 —</view>
+    </block>
+  </view>
+
+  <!-- 悬浮发帖按钮 -->
+  <view class="fab press" bindtap="goCreate">
+    <text class="fab-plus">＋</text>
+  </view>
+
 </view>

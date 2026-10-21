@@ -1,7 +1,487 @@
+/* =========================================================================
+   校食谈记 · 全局样式
+   设计基调：青绿主色（食堂/清爽）+ 暖橙点缀（食物/提醒），白卡片浮在浅灰底上。
+   命名尽量语义化，页面里直接复用，避免每个页面各写一套。
+   ========================================================================= */
+
 page {
-  background-color: #f5f5f5;
-  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", sans-serif;
+  --primary: #2e9e90;
+  --primary-dark: #237c71;
+  --primary-soft: #e8f5f3;
+  --accent: #ff7a45;
+  --accent-soft: #fff0e9;
+
+  --text: #202325;
+  --text-2: #5c6670;
+  --text-3: #98a1aa;
+
+  --line: #eef1f2;
+  --bg: #f4f6f7;
+  --card: #ffffff;
+
+  --radius: 24rpx;
+  --shadow: 0 4rpx 20rpx rgba(24, 62, 57, 0.06);
+
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
-.container {
-  padding: 20rpx;
+
+view,
+text,
+input,
+textarea,
+scroll-view {
+  box-sizing: border-box;
+}
+
+/* ---------------- 布局 ---------------- */
+
+.page {
+  min-height: 100vh;
+  padding: 24rpx;
+}
+
+.page-flush {
+  min-height: 100vh;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.row-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+}
+
+.flex1 {
+  flex: 1;
+  min-width: 0;
+}
+
+.gap-8 {
+  gap: 8rpx;
+}
+.gap-12 {
+  gap: 12rpx;
+}
+.gap-16 {
+  gap: 16rpx;
+}
+
+.mt-8 { margin-top: 8rpx; }
+.mt-16 { margin-top: 16rpx; }
+.mt-24 { margin-top: 24rpx; }
+.mt-32 { margin-top: 32rpx; }
+
+/* ---------------- 卡片 ---------------- */
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.card-pad {
+  padding: 28rpx;
+}
+
+.card + .card {
+  margin-top: 20rpx;
+}
+
+/* ---------------- 文字 ---------------- */
+
+.t-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.t-body {
+  font-size: 28rpx;
+  color: var(--text-2);
+  line-height: 1.68;
+}
+
+.t-muted {
+  font-size: 24rpx;
+  color: var(--text-3);
+}
+
+.t-strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ellipsis-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ellipsis-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---------------- 头像 ---------------- */
+
+.avatar {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 30rpx;
+  font-weight: 600;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.avatar-sm {
+  width: 56rpx;
+  height: 56rpx;
+  font-size: 24rpx;
+}
+
+.avatar-lg {
+  width: 120rpx;
+  height: 120rpx;
+  font-size: 46rpx;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------------- 徽章 / 标签 ---------------- */
+
+.lv-badge {
+  font-size: 20rpx;
+  color: var(--primary-dark);
+  background: var(--primary-soft);
+  border-radius: 6rpx;
+  padding: 2rpx 8rpx;
+  line-height: 1.4;
+}
+
+.verified-badge {
+  font-size: 20rpx;
+  color: #b26a12;
+  background: #fdf2dd;
+  border-radius: 6rpx;
+  padding: 2rpx 8rpx;
+  line-height: 1.4;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 22rpx;
+  color: var(--primary-dark);
+  background: var(--primary-soft);
+  border-radius: 999rpx;
+  padding: 6rpx 18rpx;
+  line-height: 1.4;
+}
+
+.tag-plain {
+  color: var(--text-2);
+  background: #f2f4f5;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: 24rpx;
+  color: var(--text-2);
+  background: #f2f4f5;
+  border-radius: 999rpx;
+  padding: 8rpx 22rpx;
+  line-height: 1.4;
+  transition: all 0.16s;
+}
+
+.chip-on {
+  color: #fff;
+  background: var(--primary);
+}
+
+.chip-outline {
+  background: #fff;
+  color: var(--text-2);
+  border: 1rpx solid var(--line);
+}
+
+/* ---------------- 按钮 ---------------- */
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88rpx;
+  border-radius: 44rpx;
+  font-size: 30rpx;
+  font-weight: 500;
+}
+
+.btn::after {
+  border: none;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 8rpx 20rpx rgba(46, 158, 144, 0.24);
+}
+
+.btn-primary.btn-disabled {
+  background: #c6d8d5;
+  box-shadow: none;
+}
+
+.btn-ghost {
+  background: #fff;
+  color: var(--primary-dark);
+  border: 1rpx solid #cfe6e2;
+}
+
+.btn-plain {
+  background: #f2f4f5;
+  color: var(--text-2);
+}
+
+.btn-sm {
+  height: 60rpx;
+  border-radius: 30rpx;
+  font-size: 26rpx;
+  padding: 0 28rpx;
+}
+
+/* ---------------- 分隔线 ---------------- */
+
+.hr {
+  height: 1rpx;
+  background: var(--line);
+}
+
+.hr-indent {
+  margin-left: 28rpx;
+}
+
+/* ---------------- 状态 ---------------- */
+
+.empty {
+  padding: 120rpx 0;
+  text-align: center;
+  color: var(--text-3);
+  font-size: 26rpx;
+}
+
+.empty-emoji {
+  font-size: 72rpx;
+  display: block;
+  margin-bottom: 16rpx;
+  opacity: 0.75;
+}
+
+.loading-tip {
+  text-align: center;
+  color: var(--text-3);
+  font-size: 24rpx;
+  padding: 28rpx 0;
+}
+
+/* ---------------- 头像色块（emoji 封面） ---------------- */
+
+.emoji-cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* ---------------- 安全区 ---------------- */
+
+.safe-bottom {
+  padding-bottom: calc(24rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+}
+
+.fixed-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #fff;
+  border-top: 1rpx solid var(--line);
+  padding: 16rpx 24rpx;
+  padding-bottom: calc(16rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
+  z-index: 20;
+}
+
+/* ---------------- 帖子通用块（论坛页 / 详情页共用） ---------------- */
+
+.nick-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.nick {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: var(--text);
+  max-width: 260rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.time-row {
+  font-size: 22rpx;
+  color: var(--text-3);
+  margin-top: 4rpx;
+}
+
+.more-btn {
+  padding: 4rpx 8rpx 16rpx 16rpx;
+  font-size: 32rpx;
+  color: #c2cad0;
+  letter-spacing: 2rpx;
+  line-height: 1;
+}
+
+.post-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.45;
+  margin-bottom: 10rpx;
+}
+
+.post-body {
+  font-size: 27rpx;
+  color: var(--text-2);
+  line-height: 1.68;
+}
+
+.img-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+
+.thumb {
+  width: 200rpx;
+  height: 200rpx;
+  border-radius: 16rpx;
+  background: #f0f3f4;
+  font-size: 62rpx;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 16rpx;
+}
+
+.private-badge {
+  font-size: 20rpx;
+  color: var(--text-3);
+  background: #f2f4f5;
+  border-radius: 6rpx;
+  padding: 2rpx 8rpx;
+  line-height: 1.4;
+}
+
+/* ---------------- 占位符 / 骨架屏（多页共用） ---------------- */
+
+.ph {
+  color: #b6bec5;
+  font-size: 27rpx;
+}
+
+.skeleton {
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 28rpx;
+  margin-bottom: 20rpx;
+}
+
+.sk-line {
+  height: 24rpx;
+  border-radius: 12rpx;
+  background: linear-gradient(90deg, #eef1f2 25%, #f6f8f9 37%, #eef1f2 63%);
+  background-size: 400% 100%;
+  animation: sk 1.2s ease infinite;
+  margin-bottom: 16rpx;
+}
+
+.sk-1 { width: 40%; }
+.sk-2 { width: 88%; height: 32rpx; }
+.sk-3 { width: 62%; margin-bottom: 0; }
+
+@keyframes sk {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+/* ---------------- 动画 ---------------- */
+
+
+.fade-in {
+  animation: fadeIn 0.24s ease both;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.press {
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.press:active {
+  transform: scale(0.985);
+  opacity: 0.92;
 }

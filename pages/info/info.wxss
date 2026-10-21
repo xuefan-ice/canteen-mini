@@ -1,0 +1,65 @@
+.info-page {
+  padding-bottom: 80rpx;
+}
+
+.head {
+  padding: 12rpx 8rpx 28rpx;
+}
+
+.head-title {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.head-intro {
+  font-size: 25rpx;
+  color: var(--text-3);
+  line-height: 1.72;
+  margin-top: 14rpx;
+}
+
+.section {
+  margin-bottom: 20rpx;
+}
+
+.sec-title {
+  font-size: 29rpx;
+  font-weight: 600;
+  color: var(--primary-dark);
+  margin-bottom: 16rpx;
+}
+
+.sec-item {
+  display: flex;
+  gap: 12rpx;
+  padding: 8rpx 0;
+}
+
+.dot {
+  color: var(--primary);
+  font-size: 28rpx;
+  line-height: 1.6;
+}
+
+.sec-text {
+  flex: 1;
+  font-size: 26rpx;
+  color: var(--text-2);
+  line-height: 1.72;
+}
+
+.foot {
+  text-align: center;
+  padding: 48rpx 0 20rpx;
+}
+
+.foot-line {
+  font-size: 22rpx;
+  color: var(--text-3);
+  line-height: 1.8;
+}
+
+.foot-line.dim {
+  color: #c3cbd0;
+}
