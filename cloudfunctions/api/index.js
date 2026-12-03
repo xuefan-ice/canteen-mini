@@ -1201,7 +1201,7 @@ const handlers = {
 
     let code = '';
     for (let i = 0; i < 5; i++) {
-      const candidate = String(Math.floor(100000 + Math.random() * 900000));
+      const candidate = String(crypto.randomInt(100000, 1000000));
       try {
         const dup = await db
           .collection('invite_codes')
