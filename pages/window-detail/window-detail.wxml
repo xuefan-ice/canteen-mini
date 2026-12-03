@@ -2,10 +2,21 @@
 
   <!-- 封面 -->
   <view
-    class="hero emoji-cover"
+    class="hero"
     style="background: linear-gradient(135deg, {{win.g1}}, {{win.g2}})"
   >
-    <text class="hero-emoji">{{win.emoji}}</text>
+    <image
+      wx:if="{{win.photo && !photoFailed}}"
+      class="hero-img"
+      src="{{win.photo}}"
+      mode="widthFix"
+      bindtap="previewPhoto"
+      binderror="onPhotoError"
+      aria-label="查看门面大图"
+    />
+    <view wx:else class="hero-fallback">
+      <text class="hero-emoji">{{win.emoji}}</text>
+    </view>
     <view class="hero-mask">
       <view class="hero-name">{{win.name}}</view>
       <view class="hero-sub">{{win.canteen}} · {{win.category}} · 人均 ¥{{win.avgPrice}}</view>
@@ -18,8 +29,8 @@
     <view class="card card-pad info">
       <view class="info-row">
         <view class="info-item">
-          <view class="info-num">{{win.rating}}<text class="info-unit">分</text></view>
-          <view class="info-label">同学评分</view>
+          <view class="info-num">{{ratingAverage || win.rating || '—'}}<text wx:if="{{ratingAverage || win.rating}}" class="info-unit">分</text></view>
+          <view class="info-label">{{ratingAverage ? (win.localOnly ? '本机评分' : '同学均分') : '小组初始评分'}}</view>
         </view>
         <view class="info-line"></view>
         <view class="info-item">
@@ -40,10 +51,9 @@
         <text class="desc-value">{{win.desc}}</text>
       </view>
 
-      <view class="desc-row" bindtap="callPhone">
-        <text class="desc-label">电话</text>
-        <text class="desc-value link">{{win.phone}}</text>
-        <text class="call-btn">拨打</text>
+      <view class="desc-row" wx:if="{{win.foodName}}">
+        <text class="desc-label">招牌</text>
+        <text class="desc-value">{{win.foodName}}</text>
       </view>
 
       <view class="flavor-row" wx:if="{{win.flavor.length > 0}}">
@@ -51,22 +61,63 @@
       </view>
     </view>
 
-    <!-- 菜单 -->
     <view class="card card-pad">
+      <view class="block-head">
+        <text class="block-title">给窗口打分</text>
+        <text class="block-hint">
+          {{win.localOnly ? '本机演示' : (win.ratingCount ? win.ratingCount + ' 人评分' : '暂无同学评分')}}
+        </text>
+      </view>
+      <view wx:if="{{ratingAverage && win.rating}}" class="rating-initial">小组初始评分 {{win.rating}} 分</view>
+      <view class="rating-stars">
+        <button
+          wx:for="{{stars}}"
+          wx:key="*this"
+          class="rating-star {{item <= selectedRating ? 'rating-star-on' : ''}}"
+          data-score="{{item}}"
+          bindtap="onRatingTap"
+          disabled="{{ratingSaving}}"
+          aria-label="{{item}} 星"
+        >{{item <= selectedRating ? '★' : '☆'}}</button>
+      </view>
+      <view class="rating-actions">
+        <text class="rating-status">{{win.myRating ? '我的评分 ' + win.myRating + ' 星' : '选 1–5 星后提交'}}</text>
+        <button
+          class="rating-save {{!selectedRating || selectedRating === win.myRating || ratingSaving ? 'rating-save-disabled' : ''}}"
+          size="mini"
+          loading="{{ratingSaving}}"
+          disabled="{{!selectedRating || selectedRating === win.myRating || ratingSaving}}"
+          bindtap="saveRating"
+        >{{win.myRating ? '更新评分' : '提交评分'}}</button>
+      </view>
+    </view>
+
+    <!-- 菜单：还没录入菜品的窗口不显示空卡片 -->
+    <view class="card card-pad" wx:if="{{win.menu.length > 0}}">
       <view class="block-head">
         <text class="block-title">窗口菜单</text>
         <text class="block-hint">{{win.menu.length}} 个菜品</text>
       </view>
 
-      <view class="menu-item" wx:for="{{win.menu}}" wx:key="name">
+      <view
+        class="menu-item {{item.price ? '' : 'menu-note'}}"
+        wx:for="{{win.menuPreview}}"
+        wx:key="id"
+      >
         <view class="menu-name-row">
           <text class="menu-name">{{item.name}}</text>
           <text wx:if="{{item.hot}}" class="hot-badge">热销</text>
         </view>
-        <view class="menu-price">
+
+        <view wx:if="{{item.price}}" class="menu-price">
           <text class="price-num">¥{{item.price}}</text>
           <text wx:if="{{item.unit}}" class="price-unit">{{item.unit}}</text>
         </view>
+        <view wx:elif="{{item.unit}}" class="menu-note-text">{{item.unit}}</view>
+      </view>
+
+      <view wx:if="{{win.menuMore}}" class="menu-toggle" bindtap="toggleMenu">
+        {{menuExpanded ? '收起' : '展开全部 ' + win.menu.length + ' 种菜品'}}
       </view>
     </view>
 
@@ -118,11 +169,36 @@
           <text class="lv-badge">Lv{{item.author.level || 1}}</text>
         </view>
         <view class="review-text">{{item.content}}</view>
-        <view class="review-time">{{item.timeText}}</view>
+        <view class="review-foot">
+          <text class="review-time">{{item.timeText}}</text>
+          <view
+            class="review-like {{item.liked ? 'on' : ''}}"
+            data-id="{{item._id}}"
+            catchtap="onLikeComment"
+          >
+            <text class="like-ico">{{item.liked ? '♥' : '♡'}}</text>
+            <text>{{item.likeText}}</text>
+          </view>
+        </view>
       </view>
     </view>
 
     <view class="bottom-space"></view>
+  </view>
+
+  <view wx:if="{{photoPreviewOpen}}" class="photo-preview">
+    <movable-area class="photo-preview-area" scale-area>
+      <movable-view
+        class="photo-preview-frame"
+        direction="all"
+        scale="{{true}}"
+        scale-min="1"
+        scale-max="4"
+      >
+        <image class="photo-preview-img" src="{{win.photo}}" mode="aspectFit" binderror="onPhotoError" />
+      </movable-view>
+    </movable-area>
+    <button class="photo-preview-close" size="mini" bindtap="closePhoto">关闭</button>
   </view>
 
 </view>

@@ -4,13 +4,19 @@ const db = cloud.database();
 
 exports.main = async (event, context) => {
   try {
+    const { OPENID } = cloud.getWXContext();
+    const _ = db.command;
+    const visible = [{ isPrivate: _.neq(true) }];
+    if (OPENID) visible.push({ 'author.openid': OPENID });
     const res = await db.collection('posts')
+      .where(visible.length === 1 ? visible[0] : _.or(visible))
       .orderBy('createTime', 'desc')
       .limit(20)
       .get();
     return {
       code: 0,
-      data: res.data
+      data: res.data.filter((post) => !post.isPrivate ||
+        !!(OPENID && post.author && post.author.openid === OPENID))
     };
   } catch (err) {
     return {

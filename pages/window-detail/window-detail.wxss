@@ -1,10 +1,28 @@
 /* ---------------- 封面 ---------------- */
 
+/*
+ * 头图按宽度完整显示（widthFix），不再裁掉招牌。
+ * 高度由图片自身比例决定，所以不写死 height。
+ */
 .hero {
   position: relative;
-  height: 320rpx;
   border-radius: 0 0 36rpx 36rpx;
   overflow: hidden;
+  background: #eef2f3;
+}
+
+/* 没有门面图的窗口（比如二食堂旧数据）用色块兜底 */
+.hero-fallback {
+  height: 320rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 档口门面图铺满头部，遮罩保证标题可读 */
+.hero-img {
+  width: 100%;
+  display: block;
 }
 
 .hero-emoji {
@@ -14,11 +32,42 @@
 
 .hero-mask {
   position: absolute;
+  pointer-events: none;
   left: 0;
   right: 0;
   bottom: 0;
   padding: 60rpx 32rpx 26rpx;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.9) 70%);
+}
+
+.photo-preview {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  background: #111;
+}
+
+.photo-preview-area,
+.photo-preview-frame,
+.photo-preview-img {
+  width: 100%;
+  height: 100%;
+}
+
+.photo-preview-img {
+  display: block;
+}
+
+.photo-preview-close {
+  position: absolute;
+  top: 20rpx;
+  right: 24rpx;
+  z-index: 1;
+  color: #fff;
+  background: #333;
 }
 
 .hero-name {
@@ -138,6 +187,61 @@
 
 .list-head {
   margin: 34rpx 4rpx 14rpx;
+}
+
+/* ---------------- 窗口评分 ---------------- */
+
+.rating-initial,
+.rating-status {
+  color: var(--text-2);
+  font-size: 24rpx;
+}
+
+.rating-stars,
+.rating-actions {
+  display: flex;
+  align-items: center;
+}
+
+.rating-stars {
+  gap: 8rpx;
+  margin: 12rpx 0 18rpx;
+}
+
+.rating-star {
+  flex: 0 1 76rpx;
+  width: 76rpx;
+  height: 76rpx;
+  line-height: 76rpx;
+  margin: 0;
+  padding: 0;
+  color: #68737c;
+  background: transparent;
+  font-size: 51rpx;
+}
+
+.rating-star::after,
+.rating-save::after {
+  border: 0;
+}
+
+.rating-star-on {
+  color: #9c550a;
+}
+
+.rating-actions {
+  justify-content: space-between;
+}
+
+.rating-save {
+  margin: 0;
+  color: #fff;
+  background: var(--primary-dark);
+}
+
+.rating-save.rating-save-disabled {
+  color: #59666c;
+  background: #eef2f3;
 }
 
 /* ---------------- 菜单 ---------------- */
@@ -280,7 +384,33 @@
 .review-time {
   font-size: 21rpx;
   color: var(--text-3);
+}
+
+/* 时间在左、点赞在右 */
+.review-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin-top: 12rpx;
+}
+
+.review-like {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  font-size: 22rpx;
+  color: var(--text-3);
+  padding: 6rpx 4rpx 6rpx 12rpx;
+}
+
+.review-like .like-ico {
+  font-size: 26rpx;
+  line-height: 1;
+}
+
+/* 已赞：实心 + 主题色，一眼能看出状态 */
+.review-like.on {
+  color: #d9534f;
 }
 
 .bottom-space {
@@ -291,4 +421,25 @@
   font-size: 24rpx;
   color: #b6bec5;
   margin-top: 10rpx;
+}
+
+/* 菜单展开/收起 */
+.menu-toggle {
+  margin-top: 16rpx;
+  text-align: center;
+  font-size: 23rpx;
+  color: var(--primary-dark);
+  padding: 12rpx 0;
+}
+
+/* 口味、可选食材这类说明条目：不占价格栏，整行小字 */
+.menu-item.menu-note {
+  display: block;
+}
+
+.menu-note-text {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  line-height: 1.65;
+  color: var(--text-3);
 }

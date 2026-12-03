@@ -1,0 +1,318 @@
+.admin-page {
+  padding-bottom: 60rpx;
+}
+
+/* 顶部筛选 */
+.tabs {
+  display: flex;
+  gap: 12rpx;
+  padding: 4rpx 6rpx 24rpx;
+}
+
+.tab {
+  padding: 14rpx 34rpx;
+  font-size: 25rpx;
+  color: var(--text-2);
+  background: #fff;
+  border-radius: 999rpx;
+  border: 2rpx solid transparent;
+}
+
+.tab.active {
+  color: #1f6e64;
+  background: #eef7f5;
+  border-color: #bfe0da;
+  font-weight: 600;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.ad-item {
+  padding: 26rpx 24rpx;
+}
+
+.ad-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ad-type {
+  font-size: 24rpx;
+  color: var(--text-2);
+}
+
+.rp-status {
+  font-size: 21rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  flex-shrink: 0;
+}
+
+.rp-status.pending {
+  color: #b8791f;
+  background: #fdf3e4;
+}
+
+.rp-status.handled {
+  color: #1f7a5c;
+  background: #e8f6f1;
+}
+
+.rp-status.rejected {
+  color: #77828a;
+  background: #f1f3f5;
+}
+
+.ad-target {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.5;
+  margin-top: 14rpx;
+}
+
+.ad-reason {
+  font-size: 23rpx;
+  color: var(--text-2);
+  margin-top: 10rpx;
+}
+
+.ad-desc {
+  font-size: 22rpx;
+  color: var(--text-3);
+  line-height: 1.6;
+  margin-top: 8rpx;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.ad-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18rpx;
+}
+
+.ad-time {
+  font-size: 21rpx;
+  color: var(--text-3);
+}
+
+.ad-acts {
+  display: flex;
+  gap: 16rpx;
+}
+
+.ad-btn {
+  font-size: 23rpx;
+  padding: 12rpx 30rpx;
+  border-radius: 999rpx;
+}
+
+/* 驳回是次要操作，做成描边；确认违规是主操作，实心 */
+.ad-btn.no {
+  color: var(--text-2);
+  border: 1rpx solid #dde5e6;
+}
+
+.ad-btn.ok {
+  color: #fff;
+  background: #2e9e90;
+}
+
+.ad-done {
+  font-size: 21rpx;
+  color: var(--text-3);
+}
+
+.empty-sub {
+  font-size: 24rpx;
+  color: #b6bec5;
+  margin-top: 10rpx;
+  padding: 0 40rpx;
+  line-height: 1.6;
+}
+
+.foot-note {
+  font-size: 21rpx;
+  color: var(--text-3);
+  line-height: 1.7;
+  padding: 30rpx 24rpx 0;
+}
+
+/* ---------------- 管理员名单 ---------------- */
+
+.admins {
+  padding: 0;
+  margin-bottom: 20rpx;
+  overflow: hidden;
+}
+
+.al-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 24rpx;
+}
+
+.al-label {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.al-count {
+  font-size: 23rpx;
+  color: var(--text-3);
+}
+
+.al-arrow {
+  font-size: 20rpx;
+}
+
+.al-body {
+  border-top: 1rpx solid #eef2f3;
+  padding: 8rpx 24rpx 20rpx;
+}
+
+.al-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 14rpx 0;
+  border-bottom: 1rpx dashed #eef2f3;
+}
+
+.al-name {
+  font-size: 24rpx;
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+/* openid 很长，截断显示，方便对号 */
+.al-id {
+  font-size: 19rpx;
+  color: #b6bec5;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.al-tip {
+  font-size: 20rpx;
+  color: var(--text-3);
+  line-height: 1.65;
+  padding-top: 16rpx;
+}
+
+/* ---------------- 名单行与邀请码 ---------------- */
+
+.al-info {
+  min-width: 0;
+}
+
+.al-name {
+  font-size: 24rpx;
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* 「初始」「我」这类小标签，别抢主信息的注意力 */
+.al-tag {
+  display: inline-block;
+  margin-left: 8rpx;
+  font-size: 18rpx;
+  font-weight: 400;
+  color: #1f6e64;
+  background: #e8f6f1;
+  border-radius: 6rpx;
+  padding: 2rpx 8rpx;
+}
+
+.al-tag.me {
+  color: #8a6a1f;
+  background: #fdf3e4;
+}
+
+.al-del {
+  font-size: 22rpx;
+  color: #c9532f;
+  padding: 8rpx 0 8rpx 20rpx;
+  flex-shrink: 0;
+}
+
+.al-acts {
+  display: flex;
+  gap: 16rpx;
+  padding-top: 18rpx;
+}
+
+.al-btn {
+  font-size: 23rpx;
+  color: #fff;
+  background: #2e9e90;
+  border-radius: 999rpx;
+  padding: 12rpx 28rpx;
+}
+
+.al-btn.ghost {
+  color: var(--text-2);
+  background: #fff;
+  border: 1rpx solid #dde5e6;
+}
+
+.al-codes {
+  margin-top: 20rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx dashed #eef2f3;
+}
+
+.al-codes-title {
+  font-size: 21rpx;
+  color: var(--text-3);
+  margin-bottom: 10rpx;
+}
+
+.code-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8rpx 0;
+}
+
+.code-num {
+  font-size: 26rpx;
+  letter-spacing: 4rpx;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.code-state {
+  font-size: 20rpx;
+  color: #1f7a5c;
+}
+
+.code-state.used {
+  color: #b6bec5;
+}
+
+.ad-imgs {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 14rpx;
+}
+
+.ad-img {
+  width: 132rpx;
+  height: 132rpx;
+  border-radius: 10rpx;
+  background: #f1f3f5;
+}

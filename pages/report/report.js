@@ -19,11 +19,12 @@ Page({
   },
 
   onLoad(options) {
+    const t = options.targetType || 'post';
     this.setData({
-      targetType: options.targetType || 'post',
+      targetType: t,
       targetId: options.targetId || '',
       targetTitle: decodeURIComponent(options.title || ''),
-      typeText: options.targetType === 'window' ? '窗口' : '帖子'
+      typeText: t === 'window' ? '窗口' : t === 'comment' ? '评论' : '帖子'
     });
   },
 
@@ -73,31 +74,58 @@ Page({
     if (this.data.submitting) return;
 
     this.setData({ submitting: true });
+    wx.showLoading({ title: '提交中…', mask: true });
 
-    api
-      .submitReport({
-        targetType: this.data.targetType,
-        targetId: this.data.targetId,
-        targetTitle: this.data.targetTitle,
-        reason: this.data.reasons[this.data.reasonIndex],
-        desc: this.data.desc.trim(),
-        images: this.data.images
+    this.uploadImages()
+      .then((images) => {
+        return api.submitReport({
+          targetType: this.data.targetType,
+          targetId: this.data.targetId,
+          targetTitle: this.data.targetTitle,
+          reason: this.data.reasons[this.data.reasonIndex],
+          desc: this.data.desc.trim(),
+          images: images
+        });
       })
       .then(() => {
         wx.hideLoading();
         this.setData({ submitting: false });
         wx.showModal({
           title: '举报已提交',
-          content: '我们会在 1 个工作日内处理，感谢你帮忙维护社区环境。',
+          content: '我们会在 1 个工作日内处理。可在「我的 → 我的举报」查看进度。',
           showCancel: false,
           confirmText: '好的',
           success: () => wx.navigateBack()
         });
       })
       .catch((err) => {
+        wx.hideLoading();
         console.error('[report] 提交失败', err);
         this.setData({ submitting: false });
-        wx.showToast({ title: '提交失败，请重试', icon: 'none' });
+        wx.showToast({ title: (err && err.message) || '提交失败，请重试', icon: 'none' });
       });
+  },
+
+  uploadImages() {
+    const list = this.data.images || [];
+    if (!list.length) return Promise.resolve([]);
+
+    return api.boot().then((mode) => {
+      if (mode !== 'cloud' || !wx.cloud) return list;
+      const tasks = list.map((filePath, i) => {
+        const ext = (String(filePath).match(/\.(\w+)$/) || [, 'jpg'])[1];
+        return wx.cloud
+          .uploadFile({
+            cloudPath: 'reports/' + Date.now() + '_' + i + '.' + ext,
+            filePath: filePath
+          })
+          .then((res) => res.fileID)
+          .catch((err) => {
+            console.error('[report] 截图上传失败', err);
+            throw new Error('截图上传失败，请检查网络后重试');
+          });
+      });
+      return Promise.all(tasks);
+    });
   }
 });

@@ -1,0 +1,108 @@
+.my-reports-page {
+  padding-bottom: 60rpx;
+}
+
+.tip {
+  font-size: 23rpx;
+  color: var(--text-3);
+  line-height: 1.7;
+  padding: 4rpx 8rpx 24rpx;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.rp-item {
+  padding: 26rpx 24rpx;
+}
+
+.rp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rp-type {
+  font-size: 24rpx;
+  color: var(--text-2);
+}
+
+/* 三种状态：待处理橙、已处理绿、已驳回灰 */
+.rp-status {
+  font-size: 21rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  flex-shrink: 0;
+}
+
+.rp-status.pending {
+  color: #b8791f;
+  background: #fdf3e4;
+}
+
+.rp-status.handled {
+  color: #1f7a5c;
+  background: #e8f6f1;
+}
+
+.rp-status.rejected {
+  color: #77828a;
+  background: #f1f3f5;
+}
+
+.rp-target {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.5;
+  margin-top: 14rpx;
+}
+
+.rp-reason {
+  font-size: 23rpx;
+  color: var(--text-2);
+  margin-top: 10rpx;
+}
+
+.rp-desc {
+  font-size: 22rpx;
+  color: var(--text-3);
+  line-height: 1.6;
+  margin-top: 8rpx;
+  /* 描述最多显示三行，超出省略 */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.rp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 21rpx;
+  color: var(--text-3);
+  margin-top: 16rpx;
+}
+
+.rp-link {
+  color: var(--primary-dark);
+}
+
+.empty-sub {
+  font-size: 24rpx;
+  color: #b6bec5;
+  margin-top: 10rpx;
+  padding: 0 40rpx;
+  line-height: 1.6;
+}
+
+.foot-note {
+  font-size: 21rpx;
+  color: var(--text-3);
+  line-height: 1.7;
+  padding: 30rpx 24rpx 0;
+}

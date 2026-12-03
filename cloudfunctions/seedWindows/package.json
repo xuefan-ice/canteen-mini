@@ -1,0 +1,9 @@
+{
+  "name": "seedWindows",
+  "version": "1.0.0",
+  "description": "食堂窗口种子数据（可反复运行，有则更新、无则新增）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

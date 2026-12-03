@@ -1,0 +1,40 @@
+<view class="page my-reports-page">
+
+  <view class="tip">你提交过的举报都在这里。处理结果由管理员更新，一般 1 个工作日内。</view>
+
+  <view wx:if="{{!loading && list.length === 0}}" class="empty">
+    <text class="empty-emoji">🧾</text>
+    <view>还没有提交过举报</view>
+    <view class="empty-sub">在帖子、评论或窗口详情的「···」里可以举报</view>
+  </view>
+
+  <view class="list">
+    <view
+      class="rp-item card"
+      wx:for="{{list}}"
+      wx:key="_id"
+      data-index="{{index}}"
+      bindtap="openTarget"
+    >
+      <view class="rp-head">
+        <text class="rp-type">举报{{item.typeText}}</text>
+        <text class="rp-status {{item.statusClass}}">{{item.statusText}}</text>
+      </view>
+
+      <view class="rp-target">{{item.targetTitle || '（未记录标题）'}}</view>
+
+      <view class="rp-reason">原因：{{item.reason || '未填写'}}</view>
+      <view wx:if="{{item.desc}}" class="rp-desc">{{item.desc}}</view>
+
+      <view class="rp-foot">
+        <text>{{item.timeText}}</text>
+        <text wx:if="{{item.targetType === 'post'}}" class="rp-link">查看原帖 ›</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{list.length > 0}}" class="foot-note">
+    「待处理」表示还没有人看，「已处理」表示管理员确认违规并处置，「已驳回」表示经核实不构成违规。
+  </view>
+
+</view>

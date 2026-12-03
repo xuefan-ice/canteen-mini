@@ -1,0 +1,113 @@
+<view class="page admin-page">
+
+  <view class="admins card">
+    <view class="al-head" bindtap="toggleAdmins">
+      <text class="al-label">管理员名单</text>
+      <text class="al-count">{{adminCount}} 人 <text class="al-arrow">{{showAdmins ? '▾' : '▸'}}</text></text>
+    </view>
+
+    <view wx:if="{{showAdmins}}" class="al-body">
+      <view class="al-item" wx:for="{{admins}}" wx:key="openid">
+        <view class="al-info flex1">
+          <view class="al-name">
+            {{item.nickName || '未命名'}}
+            <text wx:if="{{item.isRoot}}" class="al-tag">初始</text>
+            <text wx:if="{{item.openid === myOpenid}}" class="al-tag me">我</text>
+          </view>
+          <text class="al-id">{{item.openid}}</text>
+        </view>
+
+        <text
+          wx:if="{{item.openid !== myOpenid && !item.isRoot}}"
+          class="al-del"
+          data-openid="{{item.openid}}"
+          data-name="{{item.nickName}}"
+          catchtap="removeAdmin"
+        >移除</text>
+      </view>
+
+      <view class="al-acts">
+        <view class="al-btn" bindtap="createCode">生成邀请码</view>
+        <view class="al-btn ghost" bindtap="addAdminByOpenid">手动添加</view>
+      </view>
+
+      <view wx:if="{{codes.length > 0}}" class="al-codes">
+        <view class="al-codes-title">最近生成的邀请码</view>
+        <view class="code-row" wx:for="{{codes}}" wx:key="_id">
+          <text class="code-num">{{item.code}}</text>
+          <text class="code-state {{item.used ? 'used' : ''}}">{{item.used ? '已使用' : '未使用'}}</text>
+        </view>
+      </view>
+
+      <view class="al-tip">
+        邀请码一次有效，24 小时过期。对方在「我的 → 权限认证 → 管理员」里输入即可。
+        你和初始管理员不能被移除。
+      </view>
+    </view>
+  </view>
+
+  <view class="tabs">
+    <view
+      class="tab {{filter === 'pending' ? 'active' : ''}}"
+      data-filter="pending"
+      bindtap="switchFilter"
+    >待处理</view>
+    <view
+      class="tab {{filter === 'all' ? 'active' : ''}}"
+      data-filter="all"
+      bindtap="switchFilter"
+    >全部</view>
+  </view>
+
+  <view wx:if="{{!loading && list.length === 0}}" class="empty">
+    <text class="empty-emoji">{{filter === 'pending' ? '✅' : '🧾'}}</text>
+    <view>{{filter === 'pending' ? '没有待处理的举报' : '还没有人提交举报'}}</view>
+    <view class="empty-sub">举报会按提交时间从新到旧排列</view>
+  </view>
+
+  <view class="list">
+    <view class="ad-item card" wx:for="{{list}}" wx:key="_id">
+      <view class="ad-head">
+        <text class="ad-type">举报{{item.typeText}}</text>
+        <text class="rp-status {{item.statusClass}}">{{item.statusText}}</text>
+      </view>
+
+      <view class="ad-target">{{item.targetTitle || '（未记录标题）'}}</view>
+
+      <view class="ad-reason">原因：{{item.reason || '未填写'}}</view>
+      <view wx:if="{{item.desc}}" class="ad-desc">{{item.desc}}</view>
+
+      <view wx:if="{{item.images && item.images.length > 0}}" class="ad-imgs">
+        <image
+          wx:for="{{item.images}}"
+          wx:for-item="img"
+          wx:for-index="imgIdx"
+          wx:key="*this"
+          class="ad-img"
+          src="{{img}}"
+          mode="aspectFill"
+          data-id="{{item._id}}"
+          data-index="{{imgIdx}}"
+          catchtap="previewReportImage"
+        />
+      </view>
+
+      <view class="ad-foot">
+        <text class="ad-time">{{item.timeText}}</text>
+
+        <view class="ad-acts" wx:if="{{item.status === 'pending'}}">
+          <view class="ad-btn no" data-id="{{item._id}}" catchtap="handleReject">驳回</view>
+          <view class="ad-btn ok" data-id="{{item._id}}" catchtap="handlePass">确认违规</view>
+        </view>
+
+        <text wx:elif="{{item.removed}}" class="ad-done">已删除内容</text>
+        <text wx:else class="ad-done">已处理</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{list.length > 0}}" class="foot-note">
+    「确认违规」可以选择只标记，或者同时删掉被举报的帖子/评论。删除后无法恢复。
+  </view>
+
+</view>

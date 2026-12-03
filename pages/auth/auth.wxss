@@ -110,3 +110,46 @@
 .submit-wrap {
   padding: 48rpx 8rpx 0;
 }
+
+/* ---------------- 身份选择 ---------------- */
+
+.role-tabs {
+  display: flex;
+  gap: 18rpx;
+  padding: 8rpx 8rpx 26rpx;
+}
+
+.role-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+  padding: 26rpx 12rpx;
+  background: #fff;
+  border: 2rpx solid transparent;
+  border-radius: 20rpx;
+  box-shadow: 0 2rpx 10rpx rgba(31, 110, 100, 0.05);
+}
+
+/* 选中态：描边 + 浅底，不靠颜色堆砌 */
+.role-tab.active {
+  border-color: #2e9e90;
+  background: #f0f9f7;
+}
+
+.role-ico {
+  font-size: 40rpx;
+  line-height: 1.2;
+}
+
+.role-name {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.role-desc {
+  font-size: 21rpx;
+  color: var(--text-3);
+}

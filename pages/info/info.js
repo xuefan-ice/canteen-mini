@@ -6,7 +6,7 @@
 const CONTENT = {
   rule: {
     title: '谈论规范',
-    intro: '为了让「校食谈记」真的帮到同学，而不是变成情绪垃圾场，我们约定几条规矩。',
+    intro: '为了让「校食坛记」真的帮到同学，而不是变成情绪垃圾场，我们约定几条规矩。',
     sections: [
       {
         h: '一、我们鼓励',
@@ -69,7 +69,7 @@ const CONTENT = {
 
   about: {
     title: '关于我们',
-    intro: '「校食谈记」是一个面向本校学生的食堂交流与评价小程序，产品形态参考校园集市：公开论坛 + 分类信息 + 真实身份。',
+    intro: '「校食坛记」是一个面向本校学生的食堂交流与评价小程序，产品形态参考校园集市：公开论坛 + 分类信息 + 真实身份。',
     sections: [
       {
         h: '一、我们想解决什么',
@@ -121,7 +121,7 @@ Page({
 
   copyVersion() {
     wx.setClipboardData({
-      data: '校食谈记 v0.2.0',
+      data: '校食坛记 v0.2.0',
       success: () => wx.showToast({ title: '已复制', icon: 'success' })
     });
   }

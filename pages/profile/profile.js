@@ -10,8 +10,11 @@ Page({
     progress: 0,
     remain: 20,
     isMax: false,
+    score: 0,
+    maxLevel: 10,
     postCount: 0,
     likeCount: 0,
+    blCount: 0,
 
     dataModeText: '',
     version: 'v0.2.0'
@@ -23,20 +26,40 @@ Page({
 
   refresh() {
     const user = store.getUser();
-    const stats = api.getMyStats();
     const mode = api.getMode();
 
     this.setData({
       user: user,
       initial: util.avatarText(user.nickName),
-      level: stats.level,
-      progress: stats.progress,
-      remain: stats.remain,
-      isMax: stats.isMax,
-      postCount: stats.postCount,
-      likeCount: stats.likeCount,
       dataModeText: mode === 'cloud' ? '云开发已连接' : '本地演示数据'
     });
+
+    // 黑名单人数：云端模式先同步一次，入口上直接显示「N 人」
+    api
+      .syncBlacklist()
+      .then((list) => this.setData({ blCount: (list || []).length }))
+      .catch(() => {});
+
+    // 统计是异步的：云模式下要按 openid 从云端数，不能只数本地
+    api
+      .getMyStats()
+      .then((stats) => {
+        // 云端资料通常在启动后几百毫秒才同步回来，这里顺带取一次最新昵称
+        const latest = store.getUser();
+        this.setData({
+          level: stats.level,
+          progress: stats.progress,
+          remain: stats.remain,
+          isMax: stats.isMax,
+          score: stats.score || 0,
+          maxLevel: stats.maxLevel || 10,
+          postCount: stats.postCount,
+          likeCount: stats.likeCount,
+          user: latest,
+          initial: util.avatarText(latest.nickName)
+        });
+      })
+      .catch((err) => console.error('[profile] 统计失败', err));
   },
 
   /* ---------------- 头像 / 昵称 ---------------- */
@@ -48,29 +71,18 @@ Page({
       sizeType: ['compressed'],
       success: (res) => {
         const path = res.tempFiles[0].tempFilePath;
-        const fs = wx.getFileSystemManager();
-        const dest = wx.env.USER_DATA_PATH + '/avatar_' + Date.now() + '.jpg';
 
-        const save = () => {
-          store.saveUser({ avatarUrl: path });
+        // 先本地生效，界面立刻响应
+        store.saveUser({ avatarUrl: path });
+        this.refresh();
+        wx.showToast({ title: '头像已更新', icon: 'success' });
+
+        // 再上传云存储：拿到 fileID 后写回，换设备 / 历史帖子才认得到
+        api.uploadAvatar(path).then((fileID) => {
+          if (!fileID) return;
+          store.saveUser({ avatarUrl: fileID });
           this.refresh();
-          wx.showToast({ title: '头像已更新', icon: 'success' });
-        };
-
-        try {
-          fs.saveFile({
-            tempFilePath: path,
-            filePath: dest,
-            success: (r) => {
-              store.saveUser({ avatarUrl: r.savedFilePath });
-              this.refresh();
-              wx.showToast({ title: '头像已更新', icon: 'success' });
-            },
-            fail: save
-          });
-        } catch (e) {
-          save();
-        }
+        });
       }
     });
   },
@@ -89,9 +101,11 @@ Page({
           wx.showToast({ title: '昵称至少 2 个字', icon: 'none' });
           return;
         }
-        store.saveUser({ nickName: name.slice(0, 12) });
-        that.refresh();
-        wx.showToast({ title: '已保存', icon: 'success' });
+        // 本地先存，云端异步同步，换设备也能带上
+        api.updateProfile({ nickName: name.slice(0, 12) }).then(() => {
+          that.refresh();
+          wx.showToast({ title: '已保存', icon: 'success' });
+        });
       }
     });
   },
@@ -106,13 +120,21 @@ Page({
     wx.navigateTo({ url: '/pages/blacklist/blacklist' });
   },
 
+  goMyReports() {
+    wx.navigateTo({ url: '/pages/my-reports/my-reports' });
+  },
+
+  goAdminReports() {
+    wx.navigateTo({ url: '/pages/admin-reports/admin-reports' });
+  },
+
   goInfo(e) {
     const type = e.currentTarget.dataset.type;
     wx.navigateTo({ url: '/pages/info/info?type=' + type });
   },
 
   goMyPosts() {
-    wx.switchTab({ url: '/pages/forum/forum' });
+    wx.navigateTo({ url: '/pages/my-posts/my-posts' });
   },
 
   /* ---------------- 演示工具 ---------------- */

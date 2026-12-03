@@ -1,7 +1,7 @@
 {
   "name": "api",
   "version": "1.0.0",
-  "description": "校食谈记聚合云函数：帖子/评论/点赞/窗口/消息/举报",
+  "description": "校食坛记聚合云函数：帖子/评论/点赞/窗口/消息/举报",
   "main": "index.js",
   "dependencies": {
     "wx-server-sdk": "~2.6.3"

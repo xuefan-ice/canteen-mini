@@ -29,20 +29,41 @@ function withTimeText(list) {
 }
 
 /** 等级：发帖 3 分、获赞 1 分，满 20 分升一级，最高 Lv6 */
+/**
+ * 等级：发帖 +3 分，获赞 +1 分
+ *
+ * 门槛改成递增（2026-11 调整）：原来每 20 分升一级、Lv6 封顶，
+ * 发 34 条帖或获 100 个赞就到顶，太容易，等级没有区分度。
+ * 现在 10 级，前两级温和（7 条帖升 Lv2），越往上越陡：
+ *   Lv2 20 / Lv3 50 / Lv4 90 / Lv5 140 / Lv6 200
+ *   Lv7 280 / Lv8 380 / Lv9 500 / Lv10 650
+ * 满分 650 分 ≈ 217 条帖或 650 个赞，够一个学期用。
+ */
+const LEVEL_STEPS = [0, 20, 50, 90, 140, 200, 280, 380, 500, 650];
+
 function levelInfo(postCount, likeCount) {
   const score = (postCount || 0) * 3 + (likeCount || 0);
-  const MAX = 6;
-  const per = 20;
-  let level = 1 + Math.floor(score / per);
-  if (level > MAX) level = MAX;
-  const capped = level >= MAX;
-  const rest = capped ? 0 : score % per;
+  const MAX = LEVEL_STEPS.length;
+
+  let level = 1;
+  for (let i = 0; i < MAX; i++) {
+    if (score >= LEVEL_STEPS[i]) level = i + 1;
+  }
+
+  const isMax = level >= MAX;
+  const base = LEVEL_STEPS[level - 1];
+  const next = isMax ? 0 : LEVEL_STEPS[level];
+  const span = isMax ? 1 : next - base;
+  const rest = isMax ? 0 : score - base;
+
   return {
     level: level,
     score: score,
-    progress: capped ? 100 : Math.round((rest / per) * 100),
-    remain: capped ? 0 : per - rest,
-    isMax: capped
+    progress: isMax ? 100 : Math.round((rest / span) * 100),
+    remain: isMax ? 0 : next - score,
+    next: next,
+    isMax: isMax,
+    maxLevel: MAX
   };
 }
 

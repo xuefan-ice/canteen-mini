@@ -1,0 +1,51 @@
+<view class="page">
+
+  <view wx:if="{{loading}}" class="loading-tip">加载中…</view>
+
+  <view wx:elif="{{list.length === 0}}" class="empty">
+    <text class="empty-emoji">📝</text>
+    <view>你还没有发过帖子</view>
+    <view class="empty-sub">发第一条试试，同学都在等你的测评</view>
+    <view class="btn btn-primary go-btn" bindtap="goCreate">去发帖</view>
+  </view>
+
+  <block wx:else>
+    <view class="head-tip">共 {{list.length}} 条 · 按发布时间倒序 · 点右上角「···」可删除</view>
+
+    <view
+      class="mp-card card press"
+      wx:for="{{list}}"
+      wx:key="_id"
+      data-id="{{item._id}}"
+      bindtap="goDetail"
+    >
+      <view class="mp-top">
+        <view class="mp-flags">
+          <text wx:if="{{item.anonymous}}" class="flag flag-grey">匿名</text>
+          <text wx:if="{{item.isPrivate}}" class="flag flag-orange">仅自己可见</text>
+          <text wx:if="{{item.commentsClosed}}" class="flag flag-grey">已关评</text>
+          <text wx:if="{{!item.anonymous && !item.isPrivate && !item.commentsClosed}}" class="flag flag-teal">公开</text>
+        </view>
+        <view class="more-btn" catchtap="onMore" data-id="{{item._id}}">···</view>
+      </view>
+
+      <view class="mp-title">{{item.title}}</view>
+      <view class="mp-body ellipsis-2">{{item.content}}</view>
+
+      <view class="mp-tags" wx:if="{{item.tags.length > 0}}">
+        <text class="tag" wx:for="{{item.tags}}" wx:for-item="t" wx:key="*this">#{{t}}</text>
+      </view>
+
+      <view class="mp-foot">
+        <text class="mp-time">{{item.timeText}}</text>
+        <view class="mp-nums">
+          <text class="mp-num">♥ {{item.likeText}}</text>
+          <text class="mp-num">💬 {{item.commentText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="bottom-tip">— 这里只显示你自己发布的帖子 —</view>
+  </block>
+
+</view>

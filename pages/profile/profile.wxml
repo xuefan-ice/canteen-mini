@@ -20,17 +20,19 @@
           <text class="lv-tag">Lv{{level}}</text>
           <text wx:if="{{!isMax}}" class="lv-tip">再获 {{remain}} 分升到 Lv{{level + 1}}</text>
           <text wx:else class="lv-tip">已达最高等级</text>
+          <text class="lv-max">最高 Lv{{maxLevel}}</text>
         </view>
 
         <view class="lv-bar">
           <view class="lv-fill" style="width: {{progress}}%"></view>
         </view>
+        <view class="lv-note">{{score}} 分 · 发帖 +3 ｜ 获赞 +1</view>
       </view>
     </view>
 
     <view wx:if="{{!user.verified}}" class="auth-strip" bindtap="goAuth">
       <text class="auth-ico">🎓</text>
-      <text class="auth-text">完成学生身份认证，让同学更信任你的评价</text>
+      <text class="auth-text">完成权限认证，让同学更信任你的评价</text>
       <text class="auth-go">去认证 ›</text>
     </view>
   </view>
@@ -57,8 +59,8 @@
   <view class="menu card">
     <view class="menu-item" bindtap="goAuth">
       <text class="menu-ico">🎓</text>
-      <text class="menu-label flex1">学生身份认证</text>
-      <text class="menu-value">{{user.verified ? '已认证' : '未认证'}}</text>
+      <text class="menu-label flex1">权限认证</text>
+      <text class="menu-value">{{user.verified ? (user.role === 'admin' ? '管理员' : '学生') : '未认证'}}</text>
       <text class="menu-arrow">›</text>
     </view>
     <view class="hr hr-indent"></view>
@@ -74,6 +76,32 @@
     <view class="menu-item" bindtap="goBlacklist">
       <text class="menu-ico">🚫</text>
       <text class="menu-label flex1">黑名单</text>
+      <text wx:if="{{blCount > 0}}" class="menu-value">{{blCount}} 人</text>
+      <text class="menu-arrow">›</text>
+    </view>
+
+    <view class="hr hr-indent"></view>
+
+    <view class="menu-item" bindtap="goMyReports">
+      <text class="menu-ico">🧾</text>
+      <text class="menu-label flex1">我的举报</text>
+      <text class="menu-arrow">›</text>
+    </view>
+
+    <block wx:if="{{user.role === 'admin'}}">
+      <view class="hr hr-indent"></view>
+      <view class="menu-item" bindtap="goAdminReports">
+        <text class="menu-ico">🛡️</text>
+        <text class="menu-label flex1">举报管理</text>
+        <text class="menu-value">管理员</text>
+        <text class="menu-arrow">›</text>
+      </view>
+    </block>
+    <view class="hr hr-indent"></view>
+
+    <view class="menu-item" bindtap="goMyPosts">
+      <text class="menu-ico">📝</text>
+      <text class="menu-label flex1">我的发帖</text>
       <text class="menu-arrow">›</text>
     </view>
   </view>
@@ -112,7 +140,7 @@
 
   <view class="footer">
     <view class="footer-mode">{{dataModeText}}</view>
-    <view class="footer-ver">校食谈记 {{version}} · 软件工程课程作业</view>
+    <view class="footer-ver">校食坛记 {{version}} · 软件工程课程作业</view>
   </view>
 
 </view>

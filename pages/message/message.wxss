@@ -135,3 +135,19 @@
   color: #b6bec5;
   margin-top: 10rpx;
 }
+
+/* 一键已读：放在 tab 行最右，弱化处理 */
+.read-all {
+  margin-left: auto;
+  font-size: 22rpx;
+  color: var(--text-3);
+  padding: 12rpx 6rpx;
+}
+
+/* 系统通知正文，比评论引用更实一点 */
+.msg-system {
+  font-size: 23rpx;
+  color: var(--text-2);
+  line-height: 1.55;
+  margin-top: 8rpx;
+}

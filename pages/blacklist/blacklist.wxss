@@ -54,3 +54,12 @@
   padding: 0 40rpx;
   line-height: 1.6;
 }
+
+/* 列表底部的一句解释，避免「移出后为什么又出现了」的疑问 */
+.foot-note {
+  font-size: 22rpx;
+  color: var(--text-3);
+  line-height: 1.7;
+  text-align: center;
+  padding: 28rpx 40rpx 0;
+}

@@ -39,6 +39,11 @@
         </view>
       </view>
 
+      <view wx:elif="{{loadFailed}}" class="empty">
+        <view>窗口加载失败</view>
+        <button size="mini" bindtap="loadAll">重试</button>
+      </view>
+
       <view wx:elif="{{list.length === 0}}" class="empty">
         <text class="empty-emoji">🏪</text>
         <view>这个分类下还没有窗口</view>
@@ -53,16 +58,23 @@
           bindtap="goDetail"
         >
           <view
-            class="win-cover emoji-cover"
+            class="win-cover"
             style="background: linear-gradient(135deg, {{item.g1}}, {{item.g2}})"
           >
-            <text class="win-emoji">{{item.emoji}}</text>
+            <image
+              wx:if="{{item.cover}}"
+              class="win-cover-img"
+              src="{{item.cover}}"
+              mode="aspectFill"
+              lazy-load
+            />
+            <text wx:else class="win-emoji">{{item.emoji}}</text>
           </view>
 
           <view class="win-main flex1">
             <view class="win-name-row">
               <text class="win-name ellipsis">{{item.name}}</text>
-              <text class="win-rating">★ {{item.rating}}</text>
+              <text wx:if="{{item.ratingText}}" class="win-rating">★ {{item.ratingText}}</text>
             </view>
 
             <view class="win-desc ellipsis-2">{{item.desc}}</view>

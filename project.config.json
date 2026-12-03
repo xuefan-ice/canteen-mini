@@ -1,7 +1,20 @@
 {
   "description": "食堂小馆 - 校园食堂交流评价小程序",
   "packOptions": {
-    "ignore": [],
+    "ignore": [
+      {
+        "value": "README.md",
+        "type": "file"
+      },
+      {
+        "value": ".sonar-config.json",
+        "type": "file"
+      },
+      {
+        "value": "images/项目小程序头像设计 (4).jpeg",
+        "type": "file"
+      }
+    ],
     "include": []
   },
   "setting": {

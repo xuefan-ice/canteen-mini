@@ -1,4 +1,4 @@
-# 校食谈记 · 校园食堂交流与评价小程序
+# 校食坛记 · 校园食堂交流与评价小程序
 
 > 软件工程课程作业 · 第二周版本（v0.2.0）
 > 产品形态参考「校园集市」：本校专属社区 + 公开论坛 + 真实身份认证 + 分类信息 + 举报治理。
@@ -103,7 +103,7 @@ canteen-mini/
 1. 开发者工具左上角「云开发」→ 开通 → 新建环境，复制环境 ID；
 2. 把环境 ID 填到 `app.js` 的 `envId`；
 3. 数据库里建集合：`posts`、`comments`、`likes`、`windows`、`messages`、`reports`、`users`；
-   - `posts` 权限建议「所有用户可读，仅创建者可写」，其余同理；
+   - `posts`、`comments`、`likes`、`messages` 通过云函数访问。集合权限设为「仅管理员可读写」，由云函数检查帖子与消息的可见范围。
 4. 右键 `cloudfunctions/api` → **上传并部署：云端安装依赖**；
 5. 在 `posts` 集合里手动插 **至少 1 条** 记录（否则探测判定为空，会回落本地）。
    最小字段：`title`、`content`、`author`（对象：`{openid, nickName, level, verified}`）、`createdAt`（数字，如 `Date.now()`）；

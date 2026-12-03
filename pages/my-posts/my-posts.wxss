@@ -1,0 +1,108 @@
+.page {
+  padding: 24rpx 24rpx 60rpx;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.head-tip {
+  font-size: 22rpx;
+  color: var(--text-3);
+  padding: 4rpx 8rpx 20rpx;
+}
+
+.mp-card {
+  padding: 28rpx 28rpx 22rpx;
+  margin-bottom: 20rpx;
+}
+
+.mp-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 10rpx;
+}
+
+.mp-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.flag {
+  font-size: 20rpx;
+  line-height: 1;
+  padding: 6rpx 12rpx;
+  border-radius: 8rpx;
+}
+
+.flag-teal {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+}
+
+.flag-grey {
+  background: #f1f3f4;
+  color: var(--text-3);
+}
+
+.flag-orange {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.mp-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.45;
+  margin-bottom: 8rpx;
+}
+
+.mp-body {
+  font-size: 26rpx;
+  color: var(--text-2);
+  line-height: 1.5;
+  margin-bottom: 14rpx;
+}
+
+.mp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-bottom: 16rpx;
+}
+
+.mp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14rpx;
+  border-top: 1rpx solid var(--line);
+}
+
+.mp-time {
+  font-size: 22rpx;
+  color: var(--text-3);
+}
+
+.mp-nums {
+  display: flex;
+  gap: 24rpx;
+}
+
+.mp-num {
+  font-size: 24rpx;
+  color: var(--text-3);
+}
+
+.go-btn {
+  width: 320rpx;
+  margin: 32rpx auto 0;
+}
+
+.bottom-tip {
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--text-3);
+  padding: 24rpx 0 10rpx;
+}

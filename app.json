@@ -10,13 +10,16 @@
     "pages/report/report",
     "pages/auth/auth",
     "pages/blacklist/blacklist",
+    "pages/my-reports/my-reports",
+    "pages/admin-reports/admin-reports",
+    "pages/my-posts/my-posts",
     "pages/info/info"
   ],
   "window": {
     "backgroundTextStyle": "dark",
     "backgroundColor": "#F4F6F7",
     "navigationBarBackgroundColor": "#FFFFFF",
-    "navigationBarTitleText": "校食谈记",
+    "navigationBarTitleText": "校食坛记",
     "navigationBarTextStyle": "black"
   },
   "tabBar": {

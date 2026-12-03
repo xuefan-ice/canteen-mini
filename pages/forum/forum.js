@@ -9,7 +9,7 @@ Page({
     loadingMore: false,
     hasMore: true,
     page: 1,
-    pageSize: 8,
+    pageSize: 20,
 
     keyword: '',
     tag: '全部',
@@ -22,33 +22,105 @@ Page({
     this.load(true);
   },
 
+  onUnload() {
+    this.invalidateLoad();
+  },
+
   onShow() {
-    // 从发帖页 / 详情页回来时，列表要能看到最新结果
-    this.setData({ unread: api.getUnreadCount() });
+    // 从发帖页 / 详情页 / 消息页回来时，列表和红点都要看到最新结果
+    this.refreshUnread();
+
     const app = getApp();
     if (app.globalData.postsDirty) {
       app.globalData.postsDirty = false;
-      this.load(true);
+      this.refreshTop();
     }
+  },
+
+  /**
+   * 静默刷新第一页：更新已有条目的赞数/评论数，把新帖插到顶部，
+   * 但不重置列表长度和顺序 —— 否则从详情返回会跳回顶部。
+   */
+  refreshTop() {
+    if (this.data.loading) return;
+    const version = this._loadVersion;
+    api
+      .listPosts({
+        keyword: this.data.keyword,
+        tag: this.data.tag === '全部' ? '' : this.data.tag,
+        page: 1,
+        pageSize: this.data.pageSize
+      })
+      .then((res) => {
+        if (version !== this._loadVersion) return;
+        const fresh = util.decoratePosts(res.list || []);
+        const byId = {};
+        fresh.forEach((p) => { byId[p._id] = p; });
+
+        // 第一页范围内的旧项：最新数据里有就更新，没有说明被删了，从列表移除
+        const headCount = this.data.pageSize;
+        const head = this.data.posts.slice(0, headCount);
+        const tail = this.data.posts.slice(headCount);
+
+        const headIds = {};
+        head.forEach((p) => { headIds[p._id] = 1; });
+
+        const tailIds = {};
+        tail.forEach((p) => { tailIds[p._id] = 1; });
+
+        const keptHead = head
+          .filter((p) => byId[p._id])
+          .map((p) => byId[p._id]);
+
+        // 真正的新帖：不在旧头部，也不在已加载的尾部里，避免重复
+        const added = fresh.filter((p) => !headIds[p._id] && !tailIds[p._id]);
+
+        const update = { posts: added.concat(keptHead, tail) };
+        if (this.data.page === 1) update.hasMore = res.hasMore;
+        this.setData(update);
+      })
+      .catch((err) => console.error('[forum] 静默刷新失败', err));
+  },
+
+  /** 红点以云端为准：别人刚点的赞、刚发的评论，切回本页就能看到 */
+  refreshUnread() {
+    api
+      .fetchUnread()
+      .then((n) => {
+        this.setData({ unread: n });
+        getApp().globalData.unread = n;
+      })
+      .catch(() => {});
   },
 
   /* ---------------- 数据加载 ---------------- */
 
+  invalidateLoad() {
+    clearTimeout(this._timer);
+    this._timer = null;
+    this._loadVersion = (this._loadVersion || 0) + 1;
+  },
+
   load(reset) {
     if (reset) {
-      this.setData({ loading: true, page: 1 });
+      this.invalidateLoad();
+      this.setData({ loading: true, loadingMore: false });
+    } else {
+      this.setData({ loadingMore: true });
     }
 
+    const version = this._loadVersion;
     const params = {
-      keyword: this.data.keyword,
+      keyword: this.data.keyword.trim(),
       tag: this.data.tag === '全部' ? '' : this.data.tag,
-      page: reset ? 1 : this.data.page,
+      page: reset ? 1 : this.data.page + 1,
       pageSize: this.data.pageSize
     };
 
-    api
+    return api
       .listPosts(params)
       .then((res) => {
+        if (version !== this._loadVersion) return;
         const list = util.decoratePosts(res.list || []);
         this.setData({
           posts: reset ? list : this.data.posts.concat(list),
@@ -59,33 +131,36 @@ Page({
         });
       })
       .catch((err) => {
+        if (version !== this._loadVersion) return;
         console.error('[forum] 加载失败', err);
+        if (reset) this.setData({ posts: [], hasMore: false, page: 1 });
         this.setData({ loading: false, loadingMore: false });
       });
   },
 
   onPullDownRefresh() {
-    this.load(true);
-    setTimeout(() => wx.stopPullDownRefresh(), 400);
+    this.refreshUnread();
+    this.load(true).finally(() => wx.stopPullDownRefresh());
   },
 
   onReachBottom() {
-    if (!this.data.hasMore || this.data.loadingMore) return;
-    this.setData({ loadingMore: true, page: this.data.page + 1 });
+    if (this.data.loading || this.data.loadingMore || !this.data.hasMore) return;
     this.load(false);
   },
 
   /* ---------------- 搜索 / 筛选 ---------------- */
 
   onKeywordInput(e) {
-    const keyword = e.detail.value;
-    this.setData({ keyword: keyword });
-
-    // 输入防抖，避免每敲一个字就打一次接口
-    if (this._timer) clearTimeout(this._timer);
+    this.invalidateLoad();
+    this.setData({ keyword: e.detail.value, loading: true, loadingMore: false });
     this._timer = setTimeout(() => {
       this.load(true);
     }, 300);
+  },
+
+  onSearchConfirm(e) {
+    this.setData({ keyword: e.detail.value.trim() });
+    this.load(true);
   },
 
   onClearKeyword() {
@@ -120,6 +195,12 @@ Page({
     const idx = this.data.posts.findIndex((p) => p._id === id);
     if (idx < 0) return;
 
+    // 上一次请求还没回来就再点，会发出两个 toggle，结果由执行顺序决定，
+    // 数字就会来回跳。这里直接忽略重复点击。
+    this._likePending = this._likePending || {};
+    if (this._likePending[id]) return;
+    this._likePending[id] = true;
+
     // 先本地反馈，再落库，点起来才跟手
     const post = this.data.posts[idx];
     const liked = !post.liked;
@@ -131,19 +212,55 @@ Page({
     });
     wx.vibrateShort({ type: 'light' });
 
-    api.toggleLike(id).catch((err) => {
-      console.error('[forum] 点赞失败', err);
-      this.setData({
-        ['posts[' + idx + '].liked']: post.liked,
-        ['posts[' + idx + '].likeCount']: post.likeCount
+    const finish = () => { delete this._likePending[id]; };
+
+    api
+      .toggleLike(id)
+      .then((res) => {
+        // 以服务端为准：万一本地的 liked 是旧状态，这里一次性纠正
+        const index = this.data.posts.findIndex((p) => p._id === id);
+        if (index >= 0 && res && typeof res.likeCount === 'number') {
+          this.setData({
+            ['posts[' + index + '].liked']: !!res.liked,
+            ['posts[' + index + '].likeCount']: res.likeCount,
+            ['posts[' + index + '].likeText']: util.shortNum(res.likeCount)
+          });
+        }
+        finish();
+      })
+      .catch((err) => {
+        console.error('[forum] 点赞失败', err);
+        const index = this.data.posts.findIndex((p) => p._id === id);
+        if (index >= 0) {
+          this.setData({
+            ['posts[' + index + '].liked']: post.liked,
+            ['posts[' + index + '].likeCount']: post.likeCount,
+            ['posts[' + index + '].likeText']: util.shortNum(post.likeCount || 0)
+          });
+        }
+        finish();
       });
-    });
   },
 
   onMore(e) {
     const id = e.currentTarget.dataset.id;
     const post = this.data.posts.find((p) => p._id === id);
     if (!post) return;
+
+    // 自己的帖子：直接给删除；别人的：举报 / 拉黑
+    const me = store.getUser();
+    const mine = post.mine || (post.author && post.author.openid === me.openid);
+
+    if (mine) {
+      wx.showActionSheet({
+        itemList: ['删除这条帖子'],
+        itemColor: '#E2615F',
+        success: (res) => {
+          if (res.tapIndex === 0) this.confirmDelete(post);
+        }
+      });
+      return;
+    }
 
     wx.showActionSheet({
       itemList: ['举报该帖子', '加入黑名单'],
@@ -163,9 +280,34 @@ Page({
     });
   },
 
+  confirmDelete(post) {
+    wx.showModal({
+      title: '删除帖子',
+      content: '「' + post.title + '」删除后不可恢复，确定吗？',
+      confirmText: '删除',
+      confirmColor: '#E2615F',
+      success: (res) => {
+        if (!res.confirm) return;
+        wx.showLoading({ title: '删除中…', mask: true });
+        api
+          .deletePost(post._id)
+          .then(() => {
+            wx.hideLoading();
+            wx.showToast({ title: '已删除', icon: 'success' });
+            this.load(true);
+          })
+          .catch((err) => {
+            console.error('[forum] 删除失败', err);
+            wx.hideLoading();
+            wx.showToast({ title: '删除失败，请重试', icon: 'none' });
+          });
+      }
+    });
+  },
+
   addBlacklist(post) {
     const author = post.author || {};
-    if (!author.openid) return;
+    if (!author.openid && !post._id) return;
 
     wx.showModal({
       title: '加入黑名单',
@@ -174,16 +316,23 @@ Page({
       confirmColor: '#E2615F',
       success: (res) => {
         if (!res.confirm) return;
-        store.addBlacklist({ openid: author.openid, nickName: post.displayName });
-        wx.showToast({ title: '已拉黑', icon: 'success' });
-        this.load(true);
+        api
+          .addBlacklist({
+            openid: author.openid || '',
+            postId: post._id || '',
+            nickName: post.displayName
+          })
+          .then(() => {
+            wx.showToast({ title: '已拉黑', icon: 'success' });
+            this.load(true);
+          });
       }
     });
   },
 
   onShareAppMessage() {
     return {
-      title: '校食谈记 · 同学们都在这里聊食堂',
+      title: '校食坛记 · 同学们都在这里聊食堂',
       path: '/pages/forum/forum'
     };
   }

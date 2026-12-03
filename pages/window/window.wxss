@@ -50,15 +50,15 @@
   align-items: flex-start;
 }
 
-/* 左侧分类：跟着页面滚但会吸顶 */
+/* 分类栏以整个列表为滚动范围，停在食堂切换栏下方。 */
 .nav {
   width: 148rpx;
   flex-shrink: 0;
+  position: sticky;
+  top: 172rpx;
 }
 
 .nav-inner {
-  position: sticky;
-  top: 190rpx;
   background: #fff;
   border-radius: 20rpx;
   padding: 10rpx 0;
@@ -113,6 +113,18 @@
   height: 150rpx;
   border-radius: 18rpx;
   flex-shrink: 0;
+}
+
+/* 真实窗口用菜品图做封面，占满整个色块 */
+.win-cover {
+  overflow: hidden;
+}
+
+.win-cover-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 18rpx;
+  display: block;
 }
 
 .win-emoji {

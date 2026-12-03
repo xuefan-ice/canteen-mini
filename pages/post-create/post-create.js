@@ -155,28 +155,41 @@ Page({
 
   /**
    * 图片处理：
-   *  - 云端模式：上传到云存储，拿到 fileID 存进数据库
-   *  - 本地模式：用 saveFile 存到小程序本地目录（重启后还在）
+   *  - 云端模式：上传到云存储，拿到 fileID 存进数据库（别人手机才看得到）
+   *  - 本地模式：用 saveFile 存到小程序本地目录（只有本机能看到）
+   *
+   * 注意：这里必须等 api.boot() 跑完再判断模式。
+   * 之前直接用 api.getMode()，刚启动时可能还是 'unknown'，
+   * 结果图片被当成本地文件保存，发出去的帖子别人手机上就是一片空白。
    */
   uploadImages() {
     const list = this.data.images;
     if (!list.length) return Promise.resolve([]);
 
-    const isCloud = api.getMode() === 'cloud';
+    return api.boot().then((mode) => {
+      if (mode === 'cloud') return this.uploadToCloud(list);
+      return this.saveToLocal(list);
+    });
+  },
 
-    if (isCloud) {
-      const tasks = list.map((img, i) => {
-        const ext = (img.path.match(/\.(\w+)$/) || [, 'jpg'])[1];
-        return wx.cloud
-          .uploadFile({
-            cloudPath: 'posts/' + Date.now() + '_' + i + '.' + ext,
-            filePath: img.path
-          })
-          .then((res) => ({ url: res.fileID }));
-      });
-      return Promise.all(tasks);
-    }
+  uploadToCloud(list) {
+    const tasks = list.map((img, i) => {
+      const ext = (img.path.match(/\.(\w+)$/) || [, 'jpg'])[1];
+      return wx.cloud
+        .uploadFile({
+          cloudPath: 'posts/' + Date.now() + '_' + i + '.' + ext,
+          filePath: img.path
+        })
+        .then((res) => ({ url: res.fileID }))
+        .catch((err) => {
+          console.error('[post-create] 图片上传失败', err);
+          throw new Error('图片上传失败，请检查网络后重试');
+        });
+    });
+    return Promise.all(tasks);
+  },
 
+  saveToLocal(list) {
     const fs = wx.getFileSystemManager();
     const tasks = list.map((img, i) => {
       return new Promise((resolve) => {

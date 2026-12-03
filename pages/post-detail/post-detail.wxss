@@ -74,8 +74,11 @@
   font-weight: 500;
 }
 
+/* 线性图标：图片按 44rpx 显示，保持和文字同一视觉高度 */
 .action-ico {
-  font-size: 28rpx;
+  width: 40rpx;
+  height: 40rpx;
+  flex-shrink: 0;
 }
 
 .action-divider {
@@ -141,6 +144,11 @@
   font-size: 25rpx;
   font-weight: 600;
   color: var(--text);
+  /* 昵称太长时省略，别把右上角的「···」挤出去 */
+  max-width: 62%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .comment-text {
@@ -169,6 +177,7 @@
 
 .comment-acts {
   display: flex;
+  align-items: center;
   gap: 28rpx;
 }
 
@@ -178,6 +187,26 @@
   gap: 6rpx;
   font-size: 22rpx;
   color: var(--text-3);
+}
+
+/* 评论点赞：未赞是空心，已赞是实心红心 */
+.cmt-like .like-ico {
+  font-size: 24rpx;
+  line-height: 1;
+}
+
+.cmt-like.on {
+  color: #d9534f;
+}
+/* 每条评论右上角的「···」，自己的比别人的多一项删除 */
+.comment-more {
+  margin-left: auto;
+  padding: 6rpx 0 6rpx 14rpx;
+  font-size: 28rpx;
+  letter-spacing: -6rpx;
+  line-height: 1;
+  color: var(--text-3);
+  opacity: 0.7;
 }
 
 /* ---------------- 底部输入栏 ---------------- */
