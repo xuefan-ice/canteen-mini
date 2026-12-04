@@ -92,7 +92,7 @@ const CONTENT = {
         items: [
           '课程：软件工程',
           '开发方式：增量式开发（敏捷），每个阶段都能拿出可演示的版本；',
-          '当前版本：v0.2.0（MVP 闭环：登录 → 看窗口 → 发帖 → 评论 → 点赞）。'
+          '当前版本：v0.5.2（校园食堂交流与评价完整闭环，支持双端云同步与离线缓存）。'
         ]
       }
     ]
@@ -121,7 +121,7 @@ Page({
 
   copyVersion() {
     wx.setClipboardData({
-      data: '校食坛记 v0.2.0',
+      data: '校食坛记 v0.5.2',
       success: () => wx.showToast({ title: '已复制', icon: 'success' })
     });
   }

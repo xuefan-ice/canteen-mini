@@ -139,11 +139,16 @@ Page({
           commentsClosed: this.data.commentsClosed
         });
       })
-      .then(() => {
+      .then((created) => {
         wx.hideLoading();
         getApp().globalData.postsDirty = true;
-        wx.showToast({ title: '发布成功', icon: 'success' });
-        setTimeout(() => wx.navigateBack(), 700);
+        if (created && created.pendingSync) {
+          wx.showToast({ title: '已离线保存，联网自动同步', icon: 'none', duration: 1800 });
+          setTimeout(() => wx.navigateBack(), 1200);
+        } else {
+          wx.showToast({ title: '发布成功', icon: 'success' });
+          setTimeout(() => wx.navigateBack(), 700);
+        }
       })
       .catch((err) => {
         wx.hideLoading();

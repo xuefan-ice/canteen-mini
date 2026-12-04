@@ -32,6 +32,21 @@ App({
       this.refreshUnread();
       console.log('[app] 数据模式：', mode);
     });
+
+    // 4. 监听网络恢复：飞行模式切回联网后自动重连云端并补发离线待同步帖子
+    if (typeof wx.onNetworkStatusChange === 'function') {
+      wx.onNetworkStatusChange((res) => {
+        if (res && res.isConnected && api.getMode() !== 'cloud') {
+          api.retryCloud().then((mode) => {
+            this.globalData.dataMode = mode;
+            if (mode === 'cloud') {
+              this.globalData.postsDirty = true;
+              this.refreshUnread();
+            }
+          });
+        }
+      });
+    }
   },
 
   /** 刷新未读消息数，给论坛页的小铃铛用 */

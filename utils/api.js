@@ -16,12 +16,18 @@ const mock = require('./mock');
 const util = require('./util');
 
 let mode = 'unknown'; // unknown | cloud | local
+let syncPendingPromise = null;
 
 function cloudAvailable() {
   if (!wx.cloud) return false;
-  const app = getApp();
+  const app = typeof getApp === 'function' ? getApp() : null;
   if (app && app.globalData && app.globalData.forceLocal) return false;
   return true;
+}
+
+function isForcedLocal() {
+  const app = typeof getApp === 'function' ? getApp() : null;
+  return !!(app && app.globalData && app.globalData.forceLocal);
 }
 
 function remote(action, data) {
@@ -67,6 +73,10 @@ function boot() {
         syncBlacklist();
         // 云端资料为准：分配「用户xxxxxx」并矫正 openid
         syncUser();
+        // 若离线期间有待同步帖子，等补发完成后再返回，首屏直接能看到已同步的帖子
+        if (store.getPendingPosts().length) {
+          return syncPendingPosts().then(function () { return mode; });
+        }
       } else {
         mode = 'local';
         console.log('[api] 云端集合为空，使用本地演示数据');
@@ -96,6 +106,117 @@ function syncMessageCache() {
 
 function getMode() {
   return mode;
+}
+
+function getPendingCount() {
+  return store.getPendingPosts().length;
+}
+
+function hasCloudCache() {
+  return store.getCloudPostsCache().length > 0;
+}
+
+/** 联网恢复后主动重试云端连接，并自动同步离线待发帖子 */
+function retryCloud() {
+  if (!cloudAvailable()) return Promise.resolve('local');
+  if (mode === 'cloud') {
+    return syncPendingPosts().then(function () { return 'cloud'; });
+  }
+  mode = 'unknown';
+  return boot().then(function (m) {
+    const app = typeof getApp === 'function' ? getApp() : null;
+    if (app && app.globalData) app.globalData.dataMode = m;
+    return m;
+  });
+}
+
+function uploadPendingImages(images) {
+  const list = images || [];
+  if (!list.length || !wx.cloud || typeof wx.cloud.uploadFile !== 'function') {
+    return Promise.resolve(list);
+  }
+  const tasks = list.map(function (img, idx) {
+    const url = img && img.url;
+    if (!url || url.indexOf('cloud://') === 0 || /^https?:\/\//.test(url)) {
+      return Promise.resolve(img);
+    }
+    const extMatch = String(url).match(/\.(\w+)$/);
+    const ext = extMatch ? extMatch[1] : 'jpg';
+    const cloudPath = 'posts/offline_' + Date.now() + '_' + idx + '.' + ext;
+    return wx.cloud
+      .uploadFile({ cloudPath: cloudPath, filePath: url })
+      .then(function (res) {
+        return res && res.fileID ? { url: res.fileID } : null;
+      })
+      .catch(function () {
+        // 离线临时图如已被系统清理，跳过该图避免整条文字帖子永远无法同步
+        return null;
+      });
+  });
+  return Promise.all(tasks).then(function (arr) {
+    return arr.filter(Boolean);
+  });
+}
+
+/** 将离线期间保存在本地队列里的帖子逐条补发到云端 */
+function syncPendingPosts() {
+  if (mode !== 'cloud') {
+    return Promise.resolve({ synced: 0, failed: 0, remaining: store.getPendingPosts().length });
+  }
+  const queue = store.getPendingPosts();
+  if (!queue.length) {
+    return Promise.resolve({ synced: 0, failed: 0, remaining: 0 });
+  }
+  if (syncPendingPromise) return syncPendingPromise;
+
+  const items = queue.slice().reverse(); // 按发帖先后顺序补发
+  let synced = 0;
+  let failed = 0;
+
+  let chain = Promise.resolve();
+  items.forEach(function (item) {
+    chain = chain.then(function () {
+      return uploadPendingImages(item.images)
+        .then(function (imgs) {
+          return remote('createPost', {
+            title: item.title,
+            content: item.content,
+            tags: item.tags || [],
+            images: imgs,
+            anonymous: !!item.anonymous,
+            isPrivate: !!item.isPrivate,
+            commentsClosed: !!item.commentsClosed
+          });
+        })
+        .then(function () {
+          store.removePendingPost(item._id);
+          synced += 1;
+        })
+        .catch(function (err) {
+          console.warn('[api] 离线帖子补发失败，保留待重试：', err && err.message);
+          failed += 1;
+        });
+    });
+  });
+
+  syncPendingPromise = chain
+    .then(function () {
+      syncPendingPromise = null;
+      if (synced > 0) {
+        const app = typeof getApp === 'function' ? getApp() : null;
+        if (app && app.globalData) app.globalData.postsDirty = true;
+        if (wx && typeof wx.showToast === 'function') {
+          wx.showToast({ title: '已同步 ' + synced + ' 条离线帖子', icon: 'success' });
+        }
+      }
+      return { synced: synced, failed: failed, remaining: store.getPendingPosts().length };
+    })
+    .catch(function () {
+      syncPendingPromise = null;
+      return { synced: synced, failed: failed, remaining: store.getPendingPosts().length };
+    });
+
+  return syncPendingPromise;
 }
 
 /** 云端调用失败时，整体切换到本地，保证后续操作都有反馈 */
@@ -132,12 +253,32 @@ function localFillAuthors(list) {
   });
 }
 
+/** 合并离线基础帖子池：优先展示待同步帖子 + 最近联网缓存真帖；无缓存时兜底本地演示数据 */
+function getOfflineBasePosts() {
+  const pending = store.getPendingPosts();
+  const cached = store.getCloudPostsCache();
+  const base = cached.length ? cached : store.getPosts();
+  const seen = {};
+  const merged = [];
+  pending.concat(base).forEach(function (p) {
+    if (!p || !p._id || seen[p._id]) return;
+    seen[p._id] = 1;
+    merged.push(p);
+  });
+  return merged;
+}
+
+function findOfflinePost(id) {
+  const hit = getOfflineBasePosts().find(function (x) { return x._id === id; });
+  if (hit) return hit;
+  return store.getPosts().find(function (x) { return x._id === id; }) || null;
+}
+
 function localVisiblePosts() {
   const me = store.getUser();
   const blacklist = store.getBlacklist().map(function (b) { return b.openid; });
 
-  return store
-    .getPosts()
+  return getOfflineBasePosts()
     .filter(function (p) {
       // 仅自己可见：别人看不到
       const mine = p.author && p.author.openid === me.openid;
@@ -148,7 +289,7 @@ function localVisiblePosts() {
     })
     .map(function (p) {
       return Object.assign({}, p, {
-        liked: store.isLiked(p._id),
+        liked: p.liked || store.isLiked(p._id),
         timeText: util.formatTime(p.createdAt)
       });
     });
@@ -208,7 +349,7 @@ function postAccessError() {
 }
 
 function checkLocalPostAccess(id) {
-  const post = store.getPosts().find(function (x) { return x._id === id; });
+  const post = findOfflinePost(id);
   if (post && post.isPrivate) {
     const openid = store.getUser().openid;
     if (!openid || !post.author || post.author.openid !== openid) {
@@ -234,10 +375,11 @@ function localGetPost(id) {
   return localFillAuthors([hit])[0];
 }
 
-function localCreatePost(data) {
+function localCreatePost(data, opts) {
   const me = store.getUser();
+  const queueForSync = !!(opts && opts.pendingSync);
   const post = {
-    _id: util.uid('p'),
+    _id: util.uid(queueForSync ? 'pending' : 'p'),
     title: data.title,
     content: data.content,
     tags: data.tags || [],
@@ -253,14 +395,18 @@ function localCreatePost(data) {
     commentsClosed: !!data.commentsClosed,
     likeCount: 0,
     commentCount: 0,
-    createdAt: Date.now()
+    createdAt: Date.now(),
+    pendingSync: queueForSync
   };
-  store.upsertPost(post);
-
-  // 发帖数 +1（等级也跟着涨）
-  const postCount = (me.postCount || 0) + 1;
-  const lv = util.levelInfo(postCount, me.likeCount || 0);
-  store.saveUser({ postCount: postCount, level: lv.level });
+  if (queueForSync) {
+    store.addPendingPost(post);
+  } else {
+    store.upsertPost(post);
+    // 发帖数 +1（等级也跟着涨）
+    const postCount = (me.postCount || 0) + 1;
+    const lv = util.levelInfo(postCount, me.likeCount || 0);
+    store.saveUser({ postCount: postCount, level: lv.level });
+  }
 
   return post;
 }
@@ -372,13 +518,12 @@ function localSubmitReport(data) {
 function localListMyPosts() {
   const me = store.getUser();
   return localFillAuthors(
-    store
-      .getPosts()
-      .filter(function (p) { return p.author && p.author.openid === me.openid; })
+    getOfflineBasePosts()
+      .filter(function (p) { return p.pendingSync || (p.author && p.author.openid === me.openid); })
       .sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); })
       .map(function (p) {
         return Object.assign({}, p, {
-          liked: store.isLiked(p._id),
+          liked: p.liked || store.isLiked(p._id),
           mine: true,
           timeText: util.formatTime(p.createdAt)
         });
@@ -387,7 +532,9 @@ function localListMyPosts() {
 }
 
 function localDeletePost(id) {
+  store.removePendingPost(id);
   store.savePosts(store.getPosts().filter(function (p) { return p._id !== id; }));
+  store.saveCloudPostsCache(store.getCloudPostsCache().filter(function (p) { return p._id !== id; }));
   store.saveComments(store.getComments().filter(function (c) { return c.postId !== id; }));
   return { id: id, deleted: true };
 }
@@ -444,9 +591,14 @@ function listPosts(params) {
           if (!list || !list.length) return { list: [], hasMore: false, total: 0 };
           // 云端已经用 nin 排除了黑名单，这里再兜一次，防止指令没生效时漏出来
           return resolveCloudImages(filterBlocked(list)).then(function (withImg) {
+            const decorated = util.withTimeText(withImg);
+            const p = params || {};
+            if (!p.keyword && !p.tag && (!p.page || p.page === 1)) {
+              store.saveCloudPostsCache(decorated);
+            }
             return {
-              list: util.withTimeText(withImg),
-              hasMore: list.length >= ((params && params.pageSize) || 8),
+              list: decorated,
+              hasMore: list.length >= (p.pageSize || 8),
               total: -1
             };
           });
@@ -486,10 +638,10 @@ function createPost(data) {
     if (m === 'cloud') {
       return remote('createPost', data).catch(function (e) {
         degrade(e, 'createPost');
-        return localCreatePost(data);
+        return localCreatePost(data, { pendingSync: !isForcedLocal() });
       });
     }
-    return localCreatePost(data);
+    return localCreatePost(data, { pendingSync: cloudAvailable() });
   });
 }
 
@@ -1217,6 +1369,10 @@ function getMyStats() {
 module.exports = {
   boot: boot,
   getMode: getMode,
+  retryCloud: retryCloud,
+  syncPendingPosts: syncPendingPosts,
+  getPendingCount: getPendingCount,
+  hasCloudCache: hasCloudCache,
   login: login,
   syncUser: syncUser,
   updateProfile: updateProfile,

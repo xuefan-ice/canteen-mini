@@ -30,10 +30,15 @@
             <text class="lv-badge">Lv{{post.author.level || 1}}</text>
             <text wx:if="{{post.author.verified && !post.anonymous}}" class="verified-badge">已认证</text>
             <text wx:if="{{post.isPrivate}}" class="private-badge">仅自己可见</text>
+            <text wx:if="{{post.pendingSync}}" class="pending-badge">待联网同步</text>
           </view>
           <view class="time-row">{{post.timeText}}</view>
         </view>
-        <view class="more-btn" bindtap="onMore">···</view>
+        <view class="more-btn" bindtap="onMore">
+          <view class="more-dot"></view>
+          <view class="more-dot"></view>
+          <view class="more-dot"></view>
+        </view>
       </view>
 
       <view class="post-title">{{post.title}}</view>
@@ -110,7 +115,11 @@
           <view class="comment-nick">
             <text class="nick-sm">{{item.displayName}}</text>
             <text class="lv-badge">Lv{{item.author.level || 1}}</text>
-            <view class="more-btn comment-more" data-index="{{index}}" catchtap="onCommentMore">···</view>
+            <view class="more-btn comment-more" data-index="{{index}}" catchtap="onCommentMore">
+              <view class="more-dot"></view>
+              <view class="more-dot"></view>
+              <view class="more-dot"></view>
+            </view>
           </view>
           <view class="comment-text">
             <text wx:if="{{item.replyTo}}" class="reply-to">回复 @{{item.replyTo}}：</text>{{item.content}}

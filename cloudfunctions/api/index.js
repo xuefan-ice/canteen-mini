@@ -184,11 +184,90 @@ function nickFromOpenid(openid) {
   return '用户' + String(100000 + (h % 900000));
 }
 
+function isDefaultNickName(name) {
+  return !name || /^(用户\d{6}|同学[0-9A-Za-z]{4}|我)$/.test(String(name).trim());
+}
+
+function userDocScore(u) {
+  let s = 0;
+  if (!isDefaultNickName(u.nickName)) s += 100;
+  if (u.verified) s += 50;
+  if (u.role === 'admin') s += 30;
+  if (u.avatarUrl) s += 20;
+  s += (u.postCount || 0) * 3 + (u.likeCount || 0);
+  return s;
+}
+
+function mergeBlacklist(baseList, extraDocs) {
+  const blMap = {};
+  const addItems = (items) => {
+    (items || []).forEach((b) => {
+      if (b && b.openid && !blMap[b.openid]) blMap[b.openid] = b;
+    });
+  };
+  addItems(baseList);
+  extraDocs.forEach((u) => addItems(u.blacklist));
+  return Object.keys(blMap).map((k) => blMap[k]);
+}
+
+function pickPrimaryUser(docs, openid) {
+  const list = (docs || []).filter(Boolean);
+  if (!list.length) return null;
+  if (list.length === 1) return { primary: list[0], extras: [], mergedPatch: null };
+
+  const sorted = list.slice().sort((a, b) => {
+    const diff = userDocScore(b) - userDocScore(a);
+    return diff !== 0 ? diff : (a.createdAt || 0) - (b.createdAt || 0);
+  });
+  const primary = sorted[0];
+  const extras = sorted.slice(1);
+
+  const patch = {
+    nickName: primary.nickName || nickFromOpenid(openid),
+    avatarUrl: primary.avatarUrl || '',
+    verified: !!primary.verified,
+    role: primary.role || 'student',
+    realName: primary.realName || '',
+    studentId: primary.studentId || '',
+    email: primary.email || '',
+    postCount: primary.postCount || 0,
+    likeCount: primary.likeCount || 0,
+    blacklist: mergeBlacklist(primary.blacklist, extras),
+    windowRatings: Object.assign({}, primary.windowRatings || {})
+  };
+  let verifiedAt = primary.verifiedAt || 0;
+
+  extras.forEach((u) => {
+    if (isDefaultNickName(patch.nickName) && !isDefaultNickName(u.nickName)) patch.nickName = u.nickName;
+    if (!patch.avatarUrl && u.avatarUrl) patch.avatarUrl = u.avatarUrl;
+    if (u.verified) patch.verified = true;
+    if (u.role === 'admin') patch.role = 'admin';
+    if (!patch.realName && u.realName) patch.realName = u.realName;
+    if (!patch.studentId && u.studentId) patch.studentId = u.studentId;
+    if (!patch.email && u.email) patch.email = u.email;
+    if (!verifiedAt && u.verifiedAt) verifiedAt = u.verifiedAt;
+    patch.postCount = Math.max(patch.postCount, u.postCount || 0);
+    patch.likeCount = Math.max(patch.likeCount, u.likeCount || 0);
+    Object.assign(patch.windowRatings, u.windowRatings || {});
+  });
+
+  patch.level = levelOf(patch.postCount, patch.likeCount);
+  if (verifiedAt) patch.verifiedAt = verifiedAt;
+
+  return {
+    primary: Object.assign({}, primary, patch),
+    extras: extras,
+    mergedPatch: patch
+  };
+}
+
 /**
  * 把列表里的作者信息替换成「当前最新」的昵称 / 头像 / 等级
  *
  * 帖子存的是发帖那一刻的快照，用户改了昵称头像，旧帖还挂着老的。
  * 这里按 openid 批量查一次 users，读的时候统一盖成最新的，不用改历史数据。
+ * 若云端存在同一 openid 的并发重复文档，按 pickPrimaryUser 合并取值，
+ * 防止旧默认昵称/未认证脏文档覆盖最新资料。
  * 匿名帖保持「匿名同学」，不能被还原成真名。
  */
 async function fillLatestAuthors(list, fieldName) {
@@ -203,14 +282,23 @@ async function fillLatestAuthors(list, fieldName) {
   });
   if (!openids.length) return list;
 
-  let map = {};
+  const map = {};
   try {
     const res = await db
       .collection('users')
       .where({ openid: _.in(openids) })
       .limit(100)
       .get();
-    (res.data || []).forEach((u) => { map[u.openid] = u; });
+    const grouped = {};
+    (res.data || []).forEach((u) => {
+      if (!u || !u.openid) return;
+      if (!grouped[u.openid]) grouped[u.openid] = [];
+      grouped[u.openid].push(u);
+    });
+    Object.keys(grouped).forEach((oid) => {
+      const picked = pickPrimaryUser(grouped[oid], oid);
+      if (picked && picked.primary) map[oid] = picked.primary;
+    });
   } catch (e) {
     return list;
   }
@@ -258,10 +346,11 @@ async function addToAdminList(openid, nickName, note) {
 async function bumpAuthorLike(openid, delta) {
   if (!openid) return;
   try {
-    const res = await db.collection('users').where({ openid: openid }).limit(1).get();
+    const res = await db.collection('users').where({ openid: openid }).limit(20).get();
     if (!res.data.length) return;
 
-    const u = res.data[0];
+    const picked = pickPrimaryUser(res.data, openid);
+    const u = picked.primary;
     const next = Math.max(0, (u.likeCount || 0) + delta);
     await db
       .collection('users')
@@ -272,10 +361,27 @@ async function bumpAuthorLike(openid, delta) {
   }
 }
 
+async function deduplicateUsers(docs, openid) {
+  const picked = pickPrimaryUser(docs, openid);
+  if (!picked) return null;
+  const u = picked.primary;
+  if (picked.extras.length && picked.mergedPatch) {
+    try {
+      await db.collection('users').doc(u._id).update({ data: picked.mergedPatch });
+    } catch (e) {}
+    for (const ex of picked.extras) {
+      try {
+        await db.collection('users').doc(ex._id).remove();
+      } catch (e) {}
+    }
+  }
+  return u;
+}
+
 async function ensureUser(openid) {
-  const res = await db.collection('users').where({ openid: openid }).limit(1).get();
+  const res = await db.collection('users').where({ openid: openid }).limit(20).get();
   if (res.data.length) {
-    const u = res.data[0];
+    const u = await deduplicateUsers(res.data, openid);
     // 兼容老数据：早期按 openid 后 4 位生成「同学xxxx」，这里自动迁移成「用户xxxxxx」
     if (/^同学[0-9A-Za-z]{4}$/.test(u.nickName || '')) {
       const nickName = nickFromOpenid(openid);
@@ -299,6 +405,13 @@ async function ensureUser(openid) {
     createdAt: Date.now()
   };
   const add = await db.collection('users').add({ data: user });
+  // 并发保护：首次启动并发调用 login/listPosts/listMessages 可能同时插入多条，立刻去重
+  try {
+    const after = await db.collection('users').where({ openid: openid }).limit(20).get();
+    if (after.data.length > 1) {
+      return await deduplicateUsers(after.data, openid);
+    }
+  } catch (e) {}
   return Object.assign({ _id: add._id }, user);
 }
 
@@ -948,11 +1061,13 @@ const handlers = {
     const [windowResult, userResult] = await Promise.all([
       db.collection('windows').where({ _id: event.id }).limit(1).get(),
       OPENID
-        ? db.collection('users').where({ openid: OPENID }).field({ windowRatings: true }).limit(1).get()
+        ? db.collection('users').where({ openid: OPENID }).field({ windowRatings: true }).limit(20).get()
         : { data: [] }
     ]);
-    const user = userResult.data[0];
-    const ratings = (user && user.windowRatings) || {};
+    const ratings = {};
+    (userResult.data || []).forEach((u) => {
+      Object.assign(ratings, (u && u.windowRatings) || {});
+    });
     const win = windowResult.data[0];
     return ok(win && Object.assign({}, win, { myRating: ratings['w_' + win._id] || 0 }));
   },

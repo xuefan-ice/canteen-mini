@@ -54,6 +54,7 @@ Page({
     api
       .verifyStudent({ realName: name, studentId: sid, email: email })
       .then(() => {
+        getApp().globalData.postsDirty = true;
         this.setData({ submitting: false, user: store.getUser() });
         wx.showToast({ title: '认证成功', icon: 'success' });
         setTimeout(() => wx.navigateBack(), 800);
@@ -78,6 +79,7 @@ Page({
     api
       .verifyAdmin(code)
       .then(() => {
+        getApp().globalData.postsDirty = true;
         this.setData({ submitting: false, user: store.getUser(), code: '' });
         wx.showToast({ title: '已成为管理员', icon: 'success' });
         setTimeout(() => wx.navigateBack(), 800);
@@ -112,6 +114,7 @@ Page({
         api.updateProfile({ verified: false }).catch(() => {});
         this.setData({ user: store.getUser() });
         getApp().globalData.userDirty = true;
+        getApp().globalData.postsDirty = true;
         wx.showToast({ title: '已取消', icon: 'success' });
       }
     });

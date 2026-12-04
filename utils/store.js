@@ -23,7 +23,9 @@ const KEY = {
   windowRatings: 'cm_window_ratings',
   reports: 'cm_reports',
   inviteCodes: 'cm_invite_codes',
-  windowSeedVersion: 'cm_window_seed'
+  windowSeedVersion: 'cm_window_seed',
+  cloudPostsCache: 'cm_cloud_posts_cache',
+  pendingPosts: 'cm_pending_posts'
 };
 
 function get(key, def) {
@@ -121,6 +123,37 @@ function upsertPost(post) {
   else list.unshift(post);
   savePosts(list);
   return post;
+}
+
+/* ---------------- 离线缓存与待同步队列（BUG-16 方案 B） ---------------- */
+
+function getCloudPostsCache() {
+  return get(KEY.cloudPostsCache, []);
+}
+
+function saveCloudPostsCache(list) {
+  set(KEY.cloudPostsCache, (list || []).slice(0, 30));
+}
+
+function getPendingPosts() {
+  return get(KEY.pendingPosts, []);
+}
+
+function savePendingPosts(list) {
+  set(KEY.pendingPosts, list || []);
+}
+
+function addPendingPost(post) {
+  const list = getPendingPosts();
+  list.unshift(post);
+  savePendingPosts(list);
+  return post;
+}
+
+function removePendingPost(id) {
+  const next = getPendingPosts().filter(function (p) { return p._id !== id; });
+  savePendingPosts(next);
+  return next;
 }
 
 /* ---------------- 评论 ---------------- */
@@ -360,6 +393,12 @@ module.exports = {
   savePosts: savePosts,
   findPost: findPost,
   upsertPost: upsertPost,
+  getCloudPostsCache: getCloudPostsCache,
+  saveCloudPostsCache: saveCloudPostsCache,
+  getPendingPosts: getPendingPosts,
+  savePendingPosts: savePendingPosts,
+  addPendingPost: addPendingPost,
+  removePendingPost: removePendingPost,
   getComments: getComments,
   saveComments: saveComments,
   commentsOf: commentsOf,

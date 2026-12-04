@@ -21,12 +21,17 @@
     >
       <view class="mp-top">
         <view class="mp-flags">
+          <text wx:if="{{item.pendingSync}}" class="flag flag-orange">待联网同步</text>
           <text wx:if="{{item.anonymous}}" class="flag flag-grey">匿名</text>
           <text wx:if="{{item.isPrivate}}" class="flag flag-orange">仅自己可见</text>
           <text wx:if="{{item.commentsClosed}}" class="flag flag-grey">已关评</text>
           <text wx:if="{{!item.anonymous && !item.isPrivate && !item.commentsClosed}}" class="flag flag-teal">公开</text>
         </view>
-        <view class="more-btn" catchtap="onMore" data-id="{{item._id}}">···</view>
+        <view class="more-btn" catchtap="onMore" data-id="{{item._id}}">
+          <view class="more-dot"></view>
+          <view class="more-dot"></view>
+          <view class="more-dot"></view>
+        </view>
       </view>
 
       <view class="mp-title">{{item.title}}</view>

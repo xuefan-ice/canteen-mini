@@ -17,7 +17,7 @@ Page({
     blCount: 0,
 
     dataModeText: '',
-    version: 'v0.2.0'
+    version: 'v0.5.2'
   },
 
   onShow() {
@@ -28,10 +28,20 @@ Page({
     const user = store.getUser();
     const mode = api.getMode();
 
+    const pending = api.getPendingCount();
+    let modeText = '本地演示数据';
+    if (mode === 'cloud') {
+      modeText = '云开发已连接';
+    } else if (pending > 0) {
+      modeText = '离线模式（' + pending + ' 条待同步）';
+    } else if (api.hasCloudCache()) {
+      modeText = '离线缓存模式';
+    }
+
     this.setData({
       user: user,
       initial: util.avatarText(user.nickName),
-      dataModeText: mode === 'cloud' ? '云开发已连接' : '本地演示数据'
+      dataModeText: modeText
     });
 
     // 黑名单人数：云端模式先同步一次，入口上直接显示「N 人」
@@ -74,6 +84,7 @@ Page({
 
         // 先本地生效，界面立刻响应
         store.saveUser({ avatarUrl: path });
+        getApp().globalData.postsDirty = true;
         this.refresh();
         wx.showToast({ title: '头像已更新', icon: 'success' });
 
@@ -81,6 +92,7 @@ Page({
         api.uploadAvatar(path).then((fileID) => {
           if (!fileID) return;
           store.saveUser({ avatarUrl: fileID });
+          getApp().globalData.postsDirty = true;
           this.refresh();
         });
       }
@@ -103,6 +115,7 @@ Page({
         }
         // 本地先存，云端异步同步，换设备也能带上
         api.updateProfile({ nickName: name.slice(0, 12) }).then(() => {
+          getApp().globalData.postsDirty = true;
           that.refresh();
           wx.showToast({ title: '已保存', icon: 'success' });
         });

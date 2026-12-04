@@ -15,7 +15,7 @@
 
   <view class="foot" bindtap="copyVersion">
     <view class="foot-line">校食坛记 · 软件工程课程作业</view>
-    <view class="foot-line dim">v0.2.0　　点击复制版本号</view>
+    <view class="foot-line dim">v0.5.2　　点击复制版本号</view>
   </view>
 
 </view>
