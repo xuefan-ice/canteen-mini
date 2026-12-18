@@ -10,9 +10,7 @@ const assert = require('assert');
 const path = require('path');
 const Module = require('module');
 
-const ROOT = process.argv[2]
-  ? path.resolve(process.argv[2])
-  : path.resolve(__dirname, '..');
+const ROOT = path.resolve(__dirname, '..');
 
 const results = [];
 async function test(id, name, fn) {

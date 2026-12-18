@@ -14,9 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const Module = require('module');
 
-const ROOT = process.argv[2]
-  ? path.resolve(process.argv[2])
-  : path.resolve(__dirname, '..');
+const ROOT = path.resolve(__dirname, '..');
 
 if (!fs.existsSync(path.join(ROOT, 'app.json'))) {
   console.error('未找到小程序项目根目录（缺少 app.json）：', ROOT);
@@ -767,5 +765,8 @@ async function runCloudSuite() {
     results.filter((r) => r.status === 'FAIL').forEach((r) => console.log(` - ${r.id} ${r.name}: ${r.error}`));
     process.exit(1);
   }
-})();
+})().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
 

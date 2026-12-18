@@ -6,10 +6,8 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-// 自动定位同级项目根目录下的 canteen-mini（支持通过命令行参数覆盖路径）
-const root = process.argv[2]
-  ? path.resolve(process.argv[2])
-  : path.resolve(__dirname, '..');
+// 固定定位项目根目录（canteen-mini）
+const root = path.resolve(__dirname, '..');
 
 if (!fs.existsSync(path.join(root, 'app.json'))) {
   console.error('未找到小程序项目根目录（缺少 app.json）：', root);
@@ -143,9 +141,10 @@ for (const w of mock.WINDOWS) {
 }
 const seedTxt = fs.readFileSync(path.join(root, 'cloudfunctions/seedWindows/index.js'), 'utf8');
 const matchArr = seedTxt.match(/const WINDOWS = (\[[\s\S]*?\n\]);/);
-const seedWindows = matchArr ? new Function('return ' + matchArr[1])() : [];
+const seedWindows = matchArr ? JSON.parse(matchArr[1].replace(/,(\s*[\]}])/g, '$1')) : [];
+const seedWindowsCount = seedWindows.length;
 
-console.log('本地 mock 窗口数:', mock.WINDOWS.length, '| 云端 seedWindows 窗口数:', seedWindows.length);
+console.log('本地 mock 窗口数:', mock.WINDOWS.length, '| 云端 seedWindows 窗口数:', seedWindowsCount);
 console.log('重复 ID:', dupIds.length, '| 非法分类:', badCategories.length, '| 缺失图片:', missingImgs.length, '| 空菜单:', emptyMenu.length);
 
 const failed =
@@ -157,7 +156,7 @@ const failed =
   dupIds.length ||
   badCategories.length ||
   missingImgs.length ||
-  mock.WINDOWS.length !== seedWindows.length;
+  mock.WINDOWS.length !== seedWindowsCount;
 
 console.log('\n静态审计结论:', failed ? '❌ 存在待整改项' : '✅ 全部静态检查通过');
 if (failed) process.exit(1);
