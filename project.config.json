@@ -11,8 +11,20 @@
         "type": "file"
       },
       {
-        "value": "images/项目小程序头像设计 (4).jpeg",
+        "value": "package.json",
         "type": "file"
+      },
+      {
+        "value": "package-lock.json",
+        "type": "file"
+      },
+      {
+        "value": "tests",
+        "type": "folder"
+      },
+      {
+        "value": ".github",
+        "type": "folder"
       }
     ],
     "include": []
@@ -33,7 +45,7 @@
     "uglifyFileName": false,
     "checkInvalidKey": true,
     "checkSiteMap": true,
-    "uploadWithSourceMap": true,
+    "uploadWithSourceMap": false,
     "compileHotReLoad": false,
     "lazyloadPlaceholderEnable": false,
     "useMultiFrameRuntime": true,
