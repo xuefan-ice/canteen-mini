@@ -49,6 +49,14 @@
   line-height: 1.72;
 }
 
+.level-progress-score {
+  color: var(--text);
+  font-size: 36rpx;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 8rpx;
+}
+
 .foot {
   text-align: center;
   padding: 48rpx 0 20rpx;

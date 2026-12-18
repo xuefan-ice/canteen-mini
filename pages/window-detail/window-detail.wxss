@@ -191,19 +191,14 @@
 
 /* ---------------- 窗口评分 ---------------- */
 
-.rating-initial,
 .rating-status {
   color: var(--text-2);
   font-size: 24rpx;
 }
 
-.rating-stars,
-.rating-actions {
+.rating-stars {
   display: flex;
   align-items: center;
-}
-
-.rating-stars {
   gap: 8rpx;
   margin: 12rpx 0 18rpx;
 }
@@ -220,8 +215,7 @@
   font-size: 51rpx;
 }
 
-.rating-star::after,
-.rating-save::after {
+.rating-star::after, .say-btn::after {
   border: 0;
 }
 
@@ -229,19 +223,14 @@
   color: #9c550a;
 }
 
-.rating-actions {
-  justify-content: space-between;
-}
-
-.rating-save {
+.rating-clear {
+  color: var(--text-2);
   margin: 0;
-  color: #fff;
-  background: var(--primary-dark);
 }
 
-.rating-save.rating-save-disabled {
-  color: #59666c;
-  background: #eef2f3;
+.review-rating {
+  font-size: 22rpx;
+  color: #9c550a;
 }
 
 /* ---------------- 菜单 ---------------- */
@@ -296,6 +285,29 @@
   color: var(--text-3);
 }
 
+.menu-extra {
+  margin-top: 18rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid var(--line);
+}
+
+.menu-extra-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.menu-extra-line {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.menu-availability {
+  margin-top: 18rpx;
+}
+
 /* ---------------- 我有话说 ---------------- */
 
 .say-card {
@@ -329,6 +341,7 @@
 }
 
 .say-btn {
+  margin: 0;
   height: 64rpx;
   padding: 0 36rpx;
   border-radius: 32rpx;

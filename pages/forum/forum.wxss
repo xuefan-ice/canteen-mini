@@ -93,6 +93,36 @@
   width: max-content;
 }
 
+/* ---------------- 离线提示条 ---------------- */
+
+.offline-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin: 0 24rpx 16rpx;
+  padding: 14rpx 22rpx;
+  background: #fff7e8;
+  border: 1rpx solid #f5dca8;
+  border-radius: 16rpx;
+}
+
+.offline-text {
+  font-size: 23rpx;
+  color: #9e6113;
+  flex: 1;
+}
+
+.offline-retry {
+  font-size: 23rpx;
+  font-weight: 600;
+  color: var(--primary-dark);
+  padding: 6rpx 16rpx;
+  background: #ffffff;
+  border-radius: 999rpx;
+  flex-shrink: 0;
+}
+
 /* ---------------- 列表 ---------------- */
 
 .list {

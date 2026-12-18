@@ -28,7 +28,6 @@ function withTimeText(list) {
   });
 }
 
-/** 等级：发帖 3 分、获赞 1 分，满 20 分升一级，最高 Lv6 */
 /**
  * 等级：发帖 +3 分，获赞 +1 分
  *
@@ -39,10 +38,12 @@ function withTimeText(list) {
  *   Lv7 280 / Lv8 380 / Lv9 500 / Lv10 650
  * 满分 650 分 ≈ 217 条帖或 650 个赞，够一个学期用。
  */
+const POST_POINTS = 3;
+const LIKE_POINTS = 1;
 const LEVEL_STEPS = [0, 20, 50, 90, 140, 200, 280, 380, 500, 650];
 
 function levelInfo(postCount, likeCount) {
-  const score = (postCount || 0) * 3 + (likeCount || 0);
+  const score = (postCount || 0) * POST_POINTS + (likeCount || 0) * LIKE_POINTS;
   const MAX = LEVEL_STEPS.length;
 
   let level = 1;
@@ -133,6 +134,9 @@ module.exports = {
   formatTime: formatTime,
   withTimeText: withTimeText,
   levelInfo: levelInfo,
+  POST_POINTS: POST_POINTS,
+  LIKE_POINTS: LIKE_POINTS,
+  LEVEL_STEPS: LEVEL_STEPS,
   avatarColor: avatarColor,
   avatarText: avatarText,
   uid: uid,

@@ -2,11 +2,21 @@ const api = require('../../utils/api');
 
 const MAX_IMAGES = 9;
 const MAX_TAGS = 3;
+const MIN_TITLE_LENGTH = 4;
+const MAX_TITLE_LENGTH = 40;
+const MIN_CONTENT_LENGTH = 5;
+const MAX_CONTENT_LENGTH = 800;
 
 Page({
   data: {
     title: '',
     content: '',
+    titleLength: 0,
+    contentLength: 0,
+    minTitleLength: MIN_TITLE_LENGTH,
+    maxTitleLength: MAX_TITLE_LENGTH,
+    minContentLength: MIN_CONTENT_LENGTH,
+    maxContentLength: MAX_CONTENT_LENGTH,
     images: [],      // [{ path }]
     selectedTags: [],
     tagList: [],     // [{ name, on }]，WXML 不能调 indexOf，选中态提前算好
@@ -29,11 +39,13 @@ Page({
   /* ---------------- 输入 ---------------- */
 
   onTitleInput(e) {
-    this.setData({ title: e.detail.value });
+    const title = e.detail.value;
+    this.setData({ title, titleLength: title.trim().length });
   },
 
   onContentInput(e) {
-    this.setData({ content: e.detail.value });
+    const content = e.detail.value;
+    this.setData({ content, contentLength: content.trim().length });
   },
 
   /* ---------------- 图片 ---------------- */
@@ -114,12 +126,12 @@ Page({
     const title = this.data.title.trim();
     const content = this.data.content.trim();
 
-    if (title.length < 4) {
-      wx.showToast({ title: '标题至少 4 个字', icon: 'none' });
+    if (title.length < MIN_TITLE_LENGTH) {
+      wx.showToast({ title: '标题至少 ' + MIN_TITLE_LENGTH + ' 个字', icon: 'none' });
       return;
     }
-    if (content.length < 5) {
-      wx.showToast({ title: '正文太短啦，多说两句', icon: 'none' });
+    if (content.length < MIN_CONTENT_LENGTH) {
+      wx.showToast({ title: '正文至少 ' + MIN_CONTENT_LENGTH + ' 个字', icon: 'none' });
       return;
     }
     if (this.data.submitting) return;
@@ -139,11 +151,16 @@ Page({
           commentsClosed: this.data.commentsClosed
         });
       })
-      .then(() => {
+      .then((created) => {
         wx.hideLoading();
         getApp().globalData.postsDirty = true;
-        wx.showToast({ title: '发布成功', icon: 'success' });
-        setTimeout(() => wx.navigateBack(), 700);
+        if (created && created.pendingSync) {
+          wx.showToast({ title: '已离线保存，联网自动同步', icon: 'none', duration: 1800 });
+          setTimeout(() => wx.navigateBack(), 1200);
+        } else {
+          wx.showToast({ title: '发布成功', icon: 'success' });
+          setTimeout(() => wx.navigateBack(), 700);
+        }
       })
       .catch((err) => {
         wx.hideLoading();

@@ -1,9 +1,22 @@
 /**
- * 通用说明页：谈论规范 / 隐私协议 / 关于我们
- * 三个页面结构一样，只是文案不同，所以合成一个页面用 type 参数区分。
+ * 通用说明页，通过 type 区分升级规则、谈论规范、隐私协议和关于我们。
  */
 
+const api = require('../../utils/api');
+const util = require('../../utils/util');
+
 const CONTENT = {
+  level: {
+    title: '升级规则',
+    intro: '每发布一篇帖子得 ' + util.POST_POINTS + ' 分，自己的帖子每获得一个赞得 ' + util.LIKE_POINTS + ' 分。',
+    sections: [
+      {
+        h: '各等级所需累计积分',
+        items: util.LEVEL_STEPS.map((points, index) => 'Lv' + (index + 1) + '　' + points + ' 分')
+      }
+    ]
+  },
+
   rule: {
     title: '谈论规范',
     intro: '为了让「校食坛记」真的帮到同学，而不是变成情绪垃圾场，我们约定几条规矩。',
@@ -92,7 +105,7 @@ const CONTENT = {
         items: [
           '课程：软件工程',
           '开发方式：增量式开发（敏捷），每个阶段都能拿出可演示的版本；',
-          '当前版本：v0.2.0（MVP 闭环：登录 → 看窗口 → 发帖 → 评论 → 点赞）。'
+          '当前版本：v0.5.2（校园食堂交流与评价完整闭环，支持双端云同步与离线缓存）。'
         ]
       }
     ]
@@ -104,7 +117,9 @@ Page({
     type: 'rule',
     title: '',
     intro: '',
-    sections: []
+    sections: [],
+    levelStats: null,
+    levelStatsError: false
   },
 
   onLoad(options) {
@@ -117,11 +132,17 @@ Page({
       sections: conf.sections
     });
     wx.setNavigationBarTitle({ title: conf.title });
+
+    if (type === 'level') {
+      api.getMyStats()
+        .then((stats) => this.setData({ levelStats: stats }))
+        .catch(() => this.setData({ levelStatsError: true }));
+    }
   },
 
   copyVersion() {
     wx.setClipboardData({
-      data: '校食坛记 v0.2.0',
+      data: '校食坛记 v0.5.2',
       success: () => wx.showToast({ title: '已复制', icon: 'success' })
     });
   }

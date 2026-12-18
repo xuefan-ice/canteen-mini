@@ -20,13 +20,15 @@
           <text class="lv-tag">Lv{{level}}</text>
           <text wx:if="{{!isMax}}" class="lv-tip">再获 {{remain}} 分升到 Lv{{level + 1}}</text>
           <text wx:else class="lv-tip">已达最高等级</text>
-          <text class="lv-max">最高 Lv{{maxLevel}}</text>
         </view>
 
         <view class="lv-bar">
           <view class="lv-fill" style="width: {{progress}}%"></view>
         </view>
-        <view class="lv-note">{{score}} 分 · 发帖 +3 ｜ 获赞 +1</view>
+        <view class="lv-note-row">
+          <text class="lv-note">当前 {{score}} 分 · 最高 Lv{{maxLevel}}</text>
+          <view class="lv-rules" hover-class="lv-rules-pressed" data-type="level" bindtap="goInfo">升级规则 ›</view>
+        </view>
       </view>
     </view>
 

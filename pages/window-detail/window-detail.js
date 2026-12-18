@@ -1,6 +1,17 @@
 const api = require('../../utils/api');
 const util = require('../../utils/util');
 
+const MENU_NOTES = {
+  '一食堂/川锦汇麻辣拌': ['米饭管饱。'],
+  '一食堂/称重自选餐': ['荤素同价。'],
+  '一食堂/重庆鸡公煲': [
+    '2 元加菜：土豆片、茼蒿、油麦菜、大白菜、生菜、冬瓜、菠菜、豆芽、白萝卜、煎蛋',
+    '3 元加菜：年糕、水晶粉、油豆腐皮、木耳、香菇、海带菜、干豆腐、宽粉、鲜蘑、娃娃菜、腐竹、冻豆腐、金针菇、鸭血、红薯、豆泡、切面、藕片',
+    '4 元加菜：千叶豆腐、墨鱼味丸、鱼豆腐、培根、霞迷饺、鱼排、鸡肉火腿肠、撒尿风味牛肉丸、鹌鹑蛋、午餐肉、腊肠、波波肠、玉米肠、鱼饼、鱼籽烧、小酥肉',
+    '6 元加菜：肥牛、肥羊、猪肉片'
+  ]
+};
+
 Page({
   data: {
     win: null,
@@ -12,7 +23,6 @@ Page({
     menuExpanded: false,
     stars: [1, 2, 3, 4, 5],
     selectedRating: 0,
-    ratingSaving: false,
     ratingAverage: '',
     photoPreviewOpen: false,
     photoFailed: false
@@ -20,11 +30,11 @@ Page({
 
   onLoad(options) {
     this.windowId = options.id;
-    this.load();
+    return this.load();
   },
 
   load() {
-    Promise.all([
+    return Promise.all([
       api.getWindow(this.windowId),
       api.listComments({ windowId: this.windowId })
     ])
@@ -38,11 +48,11 @@ Page({
         // 菜单太长（有的窗口 30 多种），默认只露前 12 项
         win.menuPreview = (win.menu || []).slice(0, 12);
         win.menuMore = (win.menu || []).length > 12;
+        win.menuNotes = MENU_NOTES[win.canteen + '/' + win.name] || [];
 
         this.setData({
           win: win,
           comments: (res[1] || []).map((c) => this.decorate(c)),
-          selectedRating: win.myRating || 0,
           ratingAverage: win.ratingCount ? (win.ratingSum / win.ratingCount).toFixed(1) : '',
           loading: false
         });
@@ -93,31 +103,13 @@ Page({
   },
 
   onRatingTap(e) {
-    if (this.data.ratingSaving) return;
-    this.setData({ selectedRating: Number(e.currentTarget.dataset.score) });
+    if (this.data.sending) return;
+    const score = Number(e.currentTarget.dataset.score);
+    this.setData({ selectedRating: score === this.data.selectedRating ? 0 : score });
   },
 
-  saveRating() {
-    const { win, selectedRating, ratingSaving } = this.data;
-    if (!win || !selectedRating || ratingSaving || selectedRating === win.myRating) return;
-
-    this.setData({ ratingSaving: true });
-    return api.rateWindow(this.windowId, selectedRating, !win.localOnly)
-      .then(({ ratingCount, ratingSum, myRating, localOnly }) => {
-        this.setData({
-          'win.ratingCount': ratingCount,
-          'win.ratingSum': ratingSum,
-          'win.myRating': myRating,
-          ratingAverage: (ratingSum / ratingCount).toFixed(1),
-          ratingSaving: false
-        });
-        this._windowChanges = Object.assign({}, this._windowChanges, { ratingCount, ratingSum });
-        wx.showToast({ title: localOnly ? '评分已存本机' : '评分已保存', icon: 'success' });
-      })
-      .catch(() => {
-        this.setData({ ratingSaving: false });
-        wx.showToast({ title: '评分保存失败，请重试', icon: 'none' });
-      });
+  clearRating() {
+    if (!this.data.sending) this.setData({ selectedRating: 0 });
   },
 
   /** 展开 / 收起完整菜单 */
@@ -170,44 +162,70 @@ Page({
   },
 
   send() {
-    if (this.data.sending) return;
-
+    const { win, sending, selectedRating: score } = this.data;
+    if (!win || sending) return;
     const content = this.data.content.trim();
-    if (content.length < 2) {
-      wx.showToast({ title: '说两句再发吧', icon: 'none' });
+    if (!content && !score) {
+      wx.showToast({ title: '请选择星级或填写评价', icon: 'none' });
+      return;
+    }
+    if (content && content.length < 2) {
+      wx.showToast({ title: '评语至少 2 个字', icon: 'none' });
+      return;
+    }
+    if (content && score && !win.localOnly && !win.supportsRatedReviews) {
+      wx.showToast({ title: '云端更新后支持一并提交', icon: 'none' });
       return;
     }
 
-    if (!this._reviewSubmission || this._reviewSubmission.content !== content) {
-      this._reviewSubmission = { content, id: util.uid('review') };
-    }
+    let request;
     this.setData({ sending: true });
-
-    return api
-      .addComment({
+    if (content) {
+      const previous = this._reviewSubmission;
+      if (!previous || previous.content !== content || previous.score !== score) {
+        this._reviewSubmission = { content, score, id: util.uid('review') };
+      }
+      request = api.addComment({
         windowId: this.windowId,
-        content: content,
-        submissionId: this._reviewSubmission.id
-      }, !this.data.win.localOnly)
-      .then((c) => {
-        this._reviewSubmission = null;
-        const commentCount = typeof c.windowCommentCount === 'number'
-          ? c.windowCommentCount
-          : (this.data.win.commentCount || 0) + 1;
-        this.setData({
-          comments: [this.decorate(c)].concat(this.data.comments),
-          content: this.data.content.trim() === content ? '' : this.data.content,
-          sending: false,
-          'win.commentCount': commentCount
-        });
-        this._windowChanges = Object.assign({}, this._windowChanges, { commentCount });
-        wx.showToast({ title: c.localOnly ? '评价已存本机' : '评价成功', icon: 'success' });
+        content,
+        submissionId: this._reviewSubmission.id,
+        ...(score ? { windowRating: score } : {})
+      }, !win.localOnly);
+    } else {
+      request = api.rateWindow(this.windowId, score, !win.localOnly);
+    }
+
+    return request
+      .then((result) => {
+        const changes = {};
+        const patch = { selectedRating: 0 };
+        if (content) {
+          this._reviewSubmission = null;
+          const existing = this.data.comments.filter((comment) => comment._id !== result._id);
+          changes.commentCount = typeof result.windowCommentCount === 'number'
+            ? result.windowCommentCount
+            : (this.data.win.commentCount || 0) + (existing.length === this.data.comments.length ? 1 : 0);
+          patch.comments = [this.decorate(result)].concat(existing);
+          patch.content = '';
+          patch['win.commentCount'] = changes.commentCount;
+        }
+        if (score) {
+          const { ratingCount, ratingSum, myRating } = result;
+          Object.assign(changes, { ratingCount, ratingSum });
+          patch['win.ratingCount'] = ratingCount;
+          patch['win.ratingSum'] = ratingSum;
+          patch['win.myRating'] = myRating;
+          patch.ratingAverage = ratingCount ? (ratingSum / ratingCount).toFixed(1) : '';
+        }
+        this.setData(patch);
+        this._windowChanges = Object.assign({}, this._windowChanges, changes);
+        wx.showToast({ title: result.localOnly ? '评价已存本机' : '评价已提交', icon: 'success' });
       })
       .catch((err) => {
         console.error('[window-detail] 评价失败', err);
-        this.setData({ sending: false });
-        wx.showToast({ title: '发送失败，请重试', icon: 'none' });
-      });
+        wx.showToast({ title: '评价提交失败，请重试', icon: 'none' });
+      })
+      .finally(() => this.setData({ sending: false }));
   },
 
   goReport() {

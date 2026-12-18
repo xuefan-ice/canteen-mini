@@ -35,6 +35,12 @@
     </view>
   </scroll-view>
 
+  <!-- 离线状态提示条（断网时展示缓存真帖，支持一键重连同步） -->
+  <view wx:if="{{isOffline}}" class="offline-bar">
+    <text class="offline-text">{{offlineText}}</text>
+    <text class="offline-retry" bindtap="onRetryOnline">重连同步</text>
+  </view>
+
   <!-- 帖子列表 -->
   <view class="list">
 
@@ -76,10 +82,15 @@
               <text class="nick ellipsis">{{item.displayName}}</text>
               <text class="lv-badge">Lv{{item.author.level || 1}}</text>
               <text wx:if="{{item.author.verified && !item.anonymous}}" class="verified-badge">已认证</text>
+              <text wx:if="{{item.pendingSync}}" class="pending-badge">待联网同步</text>
             </view>
             <view class="time-row">{{item.timeText}}</view>
           </view>
-          <view class="more-btn" catchtap="onMore" data-id="{{item._id}}">···</view>
+          <view class="more-btn" catchtap="onMore" data-id="{{item._id}}">
+            <view class="more-dot"></view>
+            <view class="more-dot"></view>
+            <view class="more-dot"></view>
+          </view>
         </view>
 
         <!-- 正文 -->

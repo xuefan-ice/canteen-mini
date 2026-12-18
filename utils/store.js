@@ -23,7 +23,9 @@ const KEY = {
   windowRatings: 'cm_window_ratings',
   reports: 'cm_reports',
   inviteCodes: 'cm_invite_codes',
-  windowSeedVersion: 'cm_window_seed'
+  windowSeedVersion: 'cm_window_seed',
+  cloudPostsCache: 'cm_cloud_posts_cache',
+  pendingPosts: 'cm_pending_posts'
 };
 
 function get(key, def) {
@@ -123,6 +125,37 @@ function upsertPost(post) {
   return post;
 }
 
+/* ---------------- 离线缓存与待同步队列（BUG-16 方案 B） ---------------- */
+
+function getCloudPostsCache() {
+  return get(KEY.cloudPostsCache, []);
+}
+
+function saveCloudPostsCache(list) {
+  set(KEY.cloudPostsCache, (list || []).slice(0, 30));
+}
+
+function getPendingPosts() {
+  return get(KEY.pendingPosts, []);
+}
+
+function savePendingPosts(list) {
+  set(KEY.pendingPosts, list || []);
+}
+
+function addPendingPost(post) {
+  const list = getPendingPosts();
+  list.unshift(post);
+  savePendingPosts(list);
+  return post;
+}
+
+function removePendingPost(id) {
+  const next = getPendingPosts().filter(function (p) { return p._id !== id; });
+  savePendingPosts(next);
+  return next;
+}
+
 /* ---------------- 评论 ---------------- */
 
 function getComments() {
@@ -139,20 +172,29 @@ function commentsOf(field, id) {
 
 function addComment(comment) {
   const list = getComments();
-  list.push(comment);
-  saveComments(list);
+  if (!set(KEY.comments, list.concat(comment))) throw new Error('本机评价保存失败');
 
-  // 同步更新计数
   if (comment.postId) {
     const p = findPost(comment.postId);
     if (p) upsertPost({ _id: p._id, commentCount: (p.commentCount || 0) + 1 });
   }
   if (comment.windowId) {
-    const ws = getWindows();
-    const w = ws.filter(function (x) { return x._id === comment.windowId; })[0];
-    if (w) {
-      w.commentCount = (w.commentCount || 0) + 1;
-      set(KEY.windows, ws);
+    const windows = getWindows();
+    const updated = windows.map((w) => w._id === comment.windowId
+      ? Object.assign({}, w, { commentCount: (w.commentCount || 0) + 1 })
+      : w);
+    if (!set(KEY.windows, updated)) {
+      set(KEY.comments, list);
+      throw new Error('本机窗口评价保存失败');
+    }
+    if (comment.windowRating) {
+      try {
+        saveWindowRating(comment.windowId, comment.windowRating);
+      } catch (err) {
+        set(KEY.windows, windows);
+        set(KEY.comments, list);
+        throw err;
+      }
     }
   }
   return comment;
@@ -360,6 +402,12 @@ module.exports = {
   savePosts: savePosts,
   findPost: findPost,
   upsertPost: upsertPost,
+  getCloudPostsCache: getCloudPostsCache,
+  saveCloudPostsCache: saveCloudPostsCache,
+  getPendingPosts: getPendingPosts,
+  savePendingPosts: savePendingPosts,
+  addPendingPost: addPendingPost,
+  removePendingPost: removePendingPost,
   getComments: getComments,
   saveComments: saveComments,
   commentsOf: commentsOf,

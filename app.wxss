@@ -204,6 +204,16 @@ scroll-view {
   line-height: 1.4;
 }
 
+.pending-badge {
+  font-size: 20rpx;
+  color: #c26a10;
+  background: #fff3e0;
+  border-radius: 6rpx;
+  padding: 2rpx 8rpx;
+  line-height: 1.4;
+  flex-shrink: 0;
+}
+
 .tag {
   display: inline-block;
   font-size: 22rpx;
@@ -375,14 +385,20 @@ scroll-view {
 }
 
 .more-btn {
-  /* 三个点收紧：字距 -10rpx 会让整体变窄，
-     右内边距同步从 8rpx 加到 20rpx 抵消，
-     最后一个点相对右边界的距离保持不变，只是三点之间靠近 */
-  padding: 4rpx 20rpx 16rpx 16rpx;
-  font-size: 32rpx;
-  color: #c2cad0;
-  letter-spacing: -10rpx;
-  line-height: 1;
+  /* 纯 CSS 三点圆点图标：避免中文「···」叠加负字距在安卓平板大屏被挤压或裁切 */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
+  flex-shrink: 0;
+  padding: 12rpx 14rpx;
+}
+
+.more-dot {
+  width: 7rpx;
+  height: 7rpx;
+  border-radius: 50%;
+  background: #b8c2c8;
 }
 
 .post-title {

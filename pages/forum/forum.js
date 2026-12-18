@@ -15,7 +15,9 @@ Page({
     tag: '全部',
     tags: ['全部'].concat(api.TAGS),
 
-    unread: 0
+    unread: 0,
+    isOffline: false,
+    offlineText: ''
   },
 
   onLoad() {
@@ -29,12 +31,50 @@ Page({
   onShow() {
     // 从发帖页 / 详情页 / 消息页回来时，列表和红点都要看到最新结果
     this.refreshUnread();
+    this.refreshOfflineState();
 
     const app = getApp();
     if (app.globalData.postsDirty) {
       app.globalData.postsDirty = false;
       this.refreshTop();
     }
+  },
+
+  refreshOfflineState() {
+    const mode = api.getMode();
+    if (mode !== 'local') {
+      if (this.data.isOffline) this.setData({ isOffline: false, offlineText: '' });
+      return;
+    }
+    const pending = api.getPendingCount();
+    let text = '当前离线 · 展示本地演示数据';
+    if (pending > 0) {
+      text = '当前离线 · 有 ' + pending + ' 条帖子待联网同步';
+    } else if (api.hasCloudCache()) {
+      text = '当前离线 · 展示最近缓存的真实帖子';
+    }
+    this.setData({ isOffline: true, offlineText: text });
+  },
+
+  onRetryOnline() {
+    wx.showLoading({ title: '正在重连…', mask: true });
+    api
+      .retryCloud()
+      .then((mode) => {
+        wx.hideLoading();
+        this.refreshOfflineState();
+        this.refreshUnread();
+        if (mode === 'cloud') {
+          this.load(true);
+          wx.showToast({ title: '已恢复云端连接', icon: 'success' });
+        } else {
+          wx.showToast({ title: '当前仍无网络连接', icon: 'none' });
+        }
+      })
+      .catch(() => {
+        wx.hideLoading();
+        wx.showToast({ title: '重连失败，请检查网络', icon: 'none' });
+      });
   },
 
   /**
@@ -129,6 +169,7 @@ Page({
           loadingMore: false,
           page: params.page
         });
+        this.refreshOfflineState();
       })
       .catch((err) => {
         if (version !== this._loadVersion) return;
@@ -139,8 +180,14 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.refreshUnread();
-    this.load(true).finally(() => wx.stopPullDownRefresh());
+    const prep = api.getMode() !== 'cloud' ? api.retryCloud().catch(() => 'local') : Promise.resolve('cloud');
+    prep
+      .then(() => {
+        this.refreshOfflineState();
+        this.refreshUnread();
+        return this.load(true);
+      })
+      .finally(() => wx.stopPullDownRefresh());
   },
 
   onReachBottom() {

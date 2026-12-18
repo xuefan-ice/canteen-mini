@@ -5,6 +5,17 @@
     <view class="head-intro">{{intro}}</view>
   </view>
 
+  <view wx:if="{{type === 'level'}}" class="card card-pad section">
+    <view class="sec-title">我的等级进度</view>
+    <block wx:if="{{levelStats}}">
+      <view class="level-progress-score">Lv{{levelStats.level}} · {{levelStats.score}} 分</view>
+      <view wx:if="{{levelStats.isMax}}" class="sec-text">已达最高等级 Lv{{levelStats.maxLevel}}。</view>
+      <view wx:else class="sec-text">距离 Lv{{levelStats.level + 1}} 还差 {{levelStats.remain}} 分。</view>
+    </block>
+    <view wx:elif="{{levelStatsError}}" class="sec-text">暂时无法读取等级进度。</view>
+    <view wx:else class="sec-text">正在读取等级进度…</view>
+  </view>
+
   <view class="card card-pad section" wx:for="{{sections}}" wx:key="h">
     <view class="sec-title">{{item.h}}</view>
     <view class="sec-item" wx:for="{{item.items}}" wx:for-item="line" wx:key="*this">
@@ -13,9 +24,9 @@
     </view>
   </view>
 
-  <view class="foot" bindtap="copyVersion">
+  <view wx:if="{{type !== 'level'}}" class="foot" bindtap="copyVersion">
     <view class="foot-line">校食坛记 · 软件工程课程作业</view>
-    <view class="foot-line dim">v0.2.0　　点击复制版本号</view>
+    <view class="foot-line dim">v0.5.2　　点击复制版本号</view>
   </view>
 
 </view>

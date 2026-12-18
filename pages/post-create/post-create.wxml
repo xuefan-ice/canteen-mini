@@ -5,26 +5,30 @@
     <input
       class="title-input"
       value="{{title}}"
-      placeholder="给帖子起个标题（4-40 字）"
+      placeholder="给帖子起个标题"
       placeholder-class="ph"
-      maxlength="40"
+      maxlength="{{maxTitleLength}}"
       bindinput="onTitleInput"
       cursor-spacing="24"
     />
+    <view class="counter">
+      <text>至少 {{minTitleLength}} 字</text>
+      <text>当前 {{titleLength}}/{{maxTitleLength}} 字</text>
+    </view>
     <view class="hr"></view>
     <textarea
       class="content-input"
       value="{{content}}"
       placeholder="今天吃了什么？好吃还是踩雷？说说你的真实体验，帮同学少走弯路～"
       placeholder-class="ph"
-      maxlength="800"
+      maxlength="{{maxContentLength}}"
       auto-height
       bindinput="onContentInput"
       cursor-spacing="80"
     />
     <view class="counter">
-      <text class="{{content.length > 700 ? 'counter-warn' : ''}}">{{content.length}}</text>
-      <text class="counter-max">/800</text>
+      <text>至少 {{minContentLength}} 字</text>
+      <text class="{{contentLength > 700 ? 'counter-warn' : ''}}">当前 {{contentLength}}/{{maxContentLength}} 字</text>
     </view>
   </view>
 
@@ -70,7 +74,7 @@
     <view class="switch-row">
       <view class="switch-text">
         <view class="switch-title">匿名发布</view>
-        <view class="switch-desc">昵称会显示为「匿名同学」，但后台仍可追溯</view>
+        <view class="switch-desc">帖子里的昵称会显示为「匿名同学」。后台保留账号标识，用于核查举报。</view>
       </view>
       <switch checked="{{anonymous}}" color="#2E9E90" data-field="anonymous" bindchange="onSwitch" />
     </view>

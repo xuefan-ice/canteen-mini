@@ -61,42 +61,11 @@
       </view>
     </view>
 
-    <view class="card card-pad">
-      <view class="block-head">
-        <text class="block-title">给窗口打分</text>
-        <text class="block-hint">
-          {{win.localOnly ? '本机演示' : (win.ratingCount ? win.ratingCount + ' 人评分' : '暂无同学评分')}}
-        </text>
-      </view>
-      <view wx:if="{{ratingAverage && win.rating}}" class="rating-initial">小组初始评分 {{win.rating}} 分</view>
-      <view class="rating-stars">
-        <button
-          wx:for="{{stars}}"
-          wx:key="*this"
-          class="rating-star {{item <= selectedRating ? 'rating-star-on' : ''}}"
-          data-score="{{item}}"
-          bindtap="onRatingTap"
-          disabled="{{ratingSaving}}"
-          aria-label="{{item}} 星"
-        >{{item <= selectedRating ? '★' : '☆'}}</button>
-      </view>
-      <view class="rating-actions">
-        <text class="rating-status">{{win.myRating ? '我的评分 ' + win.myRating + ' 星' : '选 1–5 星后提交'}}</text>
-        <button
-          class="rating-save {{!selectedRating || selectedRating === win.myRating || ratingSaving ? 'rating-save-disabled' : ''}}"
-          size="mini"
-          loading="{{ratingSaving}}"
-          disabled="{{!selectedRating || selectedRating === win.myRating || ratingSaving}}"
-          bindtap="saveRating"
-        >{{win.myRating ? '更新评分' : '提交评分'}}</button>
-      </view>
-    </view>
-
     <!-- 菜单：还没录入菜品的窗口不显示空卡片 -->
-    <view class="card card-pad" wx:if="{{win.menu.length > 0}}">
+    <view class="card card-pad" wx:if="{{win.menu.length || win.menuNotes.length}}">
       <view class="block-head">
         <text class="block-title">窗口菜单</text>
-        <text class="block-hint">{{win.menu.length}} 个菜品</text>
+        <text class="block-hint">已收录 {{win.menu.length}} 项</text>
       </view>
 
       <view
@@ -117,24 +86,49 @@
       </view>
 
       <view wx:if="{{win.menuMore}}" class="menu-toggle" bindtap="toggleMenu">
-        {{menuExpanded ? '收起' : '展开全部 ' + win.menu.length + ' 种菜品'}}
+        {{menuExpanded ? '收起' : '展开全部 ' + win.menu.length + ' 项'}}
       </view>
+      <view wx:if="{{win.menuNotes.length}}" class="menu-extra">
+        <view class="menu-extra-title">计价与加菜</view>
+        <view class="menu-extra-line" wx:for="{{win.menuNotes}}" wx:key="*this">{{item}}</view>
+      </view>
+      <view class="menu-extra-line menu-availability">菜品供应与价格以窗口当天公示为准。</view>
     </view>
 
-    <!-- 我有话说 -->
+    <!-- 窗口评价 -->
     <view class="card card-pad say-card">
       <view class="block-head">
-        <text class="block-title">我有话说</text>
+        <text class="block-title">评价这个窗口</text>
         <text class="block-hint" bindtap="goReport">举报该窗口 ›</text>
       </view>
+
+      <view class="rating-status">
+        <text>星级（选填）</text>
+        <text wx:if="{{win.myRating}}"> · 我的评分 {{win.myRating}} 星</text>
+        <text wx:if="{{win.ratingCount}}"> · {{win.ratingCount}} 人评分</text>
+      </view>
+      <view class="rating-stars">
+        <button
+          wx:for="{{stars}}"
+          wx:key="*this"
+          class="rating-star {{item <= selectedRating ? 'rating-star-on' : ''}}"
+          data-score="{{item}}"
+          bindtap="onRatingTap"
+          disabled="{{sending}}"
+          aria-label="{{item}} 星"
+        >{{item <= selectedRating ? '★' : '☆'}}</button>
+        <button wx:if="{{selectedRating}}" size="mini" class="rating-clear" bindtap="clearRating" disabled="{{sending}}">清除</button>
+      </view>
+      <view class="rating-status" wx:if="{{!win.localOnly && !win.supportsRatedReviews}}">当前可分别提交星级和评语。</view>
 
       <view class="say-row">
         <textarea
           class="say-input"
           value="{{content}}"
-          placeholder="这个窗口怎么样？价格、口味、阿姨的手速…"
+          placeholder="评语（选填） · 说说这里的口味、价格或分量"
           placeholder-class="ph"
           maxlength="200"
+          disabled="{{sending}}"
           auto-height
           bindinput="onInput"
           cursor-spacing="40"
@@ -143,9 +137,9 @@
 
       <view class="say-foot">
         <text class="say-count">{{content.length}}/200</text>
-        <view class="say-btn {{content ? 'on' : ''}}" bindtap="send">
-          {{sending ? '发送中…' : '发表'}}
-        </view>
+        <button class="say-btn {{content || selectedRating ? 'on' : ''}}" disabled="{{sending}}" bindtap="send">
+          {{sending ? '提交中…' : '提交评价'}}
+        </button>
       </view>
     </view>
 
@@ -167,6 +161,7 @@
         <view class="review-nick">
           <text class="nick-sm">{{item.displayName}}</text>
           <text class="lv-badge">Lv{{item.author.level || 1}}</text>
+          <text wx:if="{{item.windowRating}}" class="review-rating">★ {{item.windowRating}} 星</text>
         </view>
         <view class="review-text">{{item.content}}</view>
         <view class="review-foot">
