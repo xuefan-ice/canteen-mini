@@ -169,6 +169,12 @@ const POSTS = [
 ];
 
 exports.main = async () => {
+  // 仅允许服务端指定的维护账号执行数据初始化。
+  const operator = (process.env.SEED_OPERATOR_OPENID || '').trim();
+  if (!operator || cloud.getWXContext().OPENID !== operator) {
+    return { code: -1, message: '当前账号无权执行数据初始化' };
+  }
+
   const inserted = [];
   const skipped = [];
 

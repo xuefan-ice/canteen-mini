@@ -7524,6 +7524,12 @@ const WINDOWS = [
 
 // ==================== 主逻辑 ====================
 exports.main = async (event) => {
+  // 仅允许服务端指定的维护账号执行数据初始化。
+  const operator = (process.env.SEED_OPERATOR_OPENID || '').trim();
+  if (!operator || cloud.getWXContext().OPENID !== operator) {
+    return { code: -1, message: '当前账号无权执行数据初始化' };
+  }
+
   // 可选：只同步某个食堂，传 { "canteen": "一食堂" }
   const only = event && event.canteen;
   const names = event && event.names;

@@ -15,8 +15,24 @@ exports.main = async (event, context) => {
       .get();
     return {
       code: 0,
-      data: res.data.filter((post) => !post.isPrivate ||
-        !!(OPENID && post.author && post.author.openid === OPENID))
+      data: res.data
+        .filter((post) => !post.isPrivate ||
+          !!(OPENID && post.author && post.author.openid === OPENID))
+        .map((post) => {
+          const mine = !!(OPENID && post.author && post.author.openid === OPENID);
+          if (!post.anonymous || mine) return post;
+
+          return {
+            ...post,
+            author: {
+              ...post.author,
+              openid: '',
+              nickName: '匿名同学',
+              avatarUrl: '',
+              verified: false
+            }
+          };
+        })
     };
   } catch (err) {
     return {
