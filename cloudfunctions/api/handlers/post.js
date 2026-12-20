@@ -176,10 +176,11 @@ module.exports = function createPostHandlers(ctx) {
       const safety = await checkTextSafety(cloud, OPENID, `${title}\n${content}`, 3);
       if (!safety.ok) return fail(safety.message, 400);
 
-      // 2. 发布频控（默认 60 秒内最多 5 篇）
+      // 2. 发布频控与防重复刷屏（默认 60 秒内最多 3 篇）
       const rate = await checkRateLimit(db, 'posts', OPENID, {
         maxCount: config.postRateLimit,
-        label: '发帖'
+        label: '发帖',
+        duplicateKey: `${title}\n${content}`
       });
       if (!rate.ok) return fail(rate.message, rate.code || 429);
 

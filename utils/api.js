@@ -634,10 +634,15 @@ function getPost(id) {
   });
 }
 
+function isBusinessReject(err) {
+  return !!(err && (err.code === 400 || err.code === 403 || err.code === 429));
+}
+
 function createPost(data) {
   return boot().then(function (m) {
     if (m === 'cloud') {
       return remote('createPost', data).catch(function (e) {
+        if (isBusinessReject(e)) throw e;
         degrade(e, 'createPost');
         return localCreatePost(data, { pendingSync: !isForcedLocal() });
       });
@@ -807,7 +812,7 @@ function addComment(data, requireCloud) {
       return remote('addComment', data)
         .then(function (c) { return Object.assign({}, c, { timeText: '刚刚' }); })
         .catch(function (e) {
-          if (e.code === 403 || (data.windowId && !data.postId)) throw e;
+          if (isBusinessReject(e) || (data.windowId && !data.postId)) throw e;
           degrade(e, 'addComment');
           return localAddComment(data);
         });

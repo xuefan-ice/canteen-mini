@@ -75,10 +75,11 @@ module.exports = function createCommentHandlers(ctx) {
       const safety = await checkTextSafety(cloud, OPENID, content, 2);
       if (!safety.ok) return fail(safety.message, 400);
 
-      // 2. 评论频控（默认 60 秒内最多 15 条）
+      // 2. 评论频控与防重复刷屏（默认 60 秒内最多 5 条；带 submissionId 的幂等重试不做重文拦截）
       const rate = await checkRateLimit(db, 'comments', OPENID, {
         maxCount: config.commentRateLimit,
-        label: '评论'
+        label: '评论',
+        duplicateKey: event.submissionId ? '' : content
       });
       if (!rate.ok) return fail(rate.message, rate.code || 429);
 

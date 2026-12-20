@@ -84,17 +84,18 @@ async function checkTextSafety(cloud, openid, text, scene = 3) {
 }
 
 /**
- * 滑动窗口发布频控
+ * 滑动窗口发布频控 + 短时重复内容防刷
  * @param {object} db 云数据库实例
  * @param {string} collection 集合名（posts / comments）
  * @param {string} openid 用户 openid
- * @param {object} opts { maxCount, windowMs, label }
+ * @param {object} opts { maxCount, windowMs, label, duplicateKey }
  */
 async function checkRateLimit(db, collection, openid, opts = {}) {
   if (!openid) return { ok: true };
-  const maxCount = parsePositiveInt(opts.maxCount, 5);
+  const maxCount = parsePositiveInt(opts.maxCount, 3);
   const windowMs = parsePositiveInt(opts.windowMs, DEFAULT_WINDOW_MS);
   const label = opts.label || '操作';
+  const duplicateKey = typeof opts.duplicateKey === 'string' ? opts.duplicateKey.trim() : '';
 
   try {
     const res = await db
@@ -104,8 +105,23 @@ async function checkRateLimit(db, collection, openid, opts = {}) {
       .limit(maxCount)
       .get();
     const cutoff = Date.now() - windowMs;
-    const recentCount = (res.data || []).filter((item) => (item.createdAt || 0) >= cutoff).length;
-    if (recentCount >= maxCount) {
+    const recentItems = (res.data || []).filter((item) => (item.createdAt || 0) >= cutoff);
+    if (duplicateKey) {
+      const hasDup = recentItems.some((item) => {
+        const key = collection === 'posts'
+          ? `${String(item.title || '').trim()}\n${String(item.content || '').trim()}`
+          : String(item.content || '').trim();
+        return key === duplicateKey;
+      });
+      if (hasDup) {
+        return {
+          ok: false,
+          code: 400,
+          message: '请勿重复发送相同内容'
+        };
+      }
+    }
+    if (recentItems.length >= maxCount) {
       return {
         ok: false,
         code: 429,

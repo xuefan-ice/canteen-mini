@@ -393,7 +393,11 @@ Page({
       .catch((err) => {
         console.error('[post-detail] 评论失败', err);
         this.setData({ sending: false });
-        wx.showToast({ title: '评论失败，请重试', icon: 'none' });
+        const msg =
+          err && (err.code === 400 || err.code === 403 || err.code === 429) && err.message
+            ? err.message
+            : '评论失败，请重试';
+        wx.showToast({ title: msg, icon: 'none', duration: 2200 });
       });
   },
 

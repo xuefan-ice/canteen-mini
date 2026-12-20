@@ -30,8 +30,8 @@ const db = cloud.database();
 const config = {
   ADMIN_INVITE_CODE: (process.env.ADMIN_INVITE_CODE || '').trim(),
   BOOTSTRAP_OPENID: (process.env.BOOTSTRAP_OPENID || '').trim(),
-  postRateLimit: parsePositiveInt(process.env.POST_RATE_LIMIT, 5),
-  commentRateLimit: parsePositiveInt(process.env.COMMENT_RATE_LIMIT, 15)
+  postRateLimit: parsePositiveInt(process.env.POST_RATE_LIMIT, 3),
+  commentRateLimit: parsePositiveInt(process.env.COMMENT_RATE_LIMIT, 5)
 };
 
 const ctx = createContext({ cloud, db, config });

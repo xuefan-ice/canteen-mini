@@ -126,7 +126,7 @@ function loadApiWithEnv(mockSdk, envOverrides) {
 }
 
 async function main() {
-  console.log('\n========== Suite C: 内容安全与发布频控专项测试（5 项） ==========');
+  console.log('\n========== Suite C: 内容安全与发布频控专项测试（7 项） ==========');
 
   await test('S-MOD1', '本地违禁词过滤拦截发帖与评论（含空格/标点混淆）', async () => {
     const mock = createSecurityMockCloud(async () => ({ result: { suggest: 'pass' } }));
@@ -188,6 +188,65 @@ async function main() {
     assert.strictEqual((await apiMain({ action: 'addComment', postId: p.data._id, content: '评论2' })).code, 0);
     const blocked = await apiMain({ action: 'addComment', postId: p.data._id, content: '评论3' });
     assert.strictEqual(blocked.code, 429);
+  });
+
+  await test('S-DUP1', '60 秒内重复发送相同帖子或评论被拦截（400）', async () => {
+    const mock = createSecurityMockCloud(async () => ({ result: { suggest: 'pass' } }));
+    const apiMain = loadApiWithEnv(mock.sdk, { POST_RATE_LIMIT: 5, COMMENT_RATE_LIMIT: 10 });
+
+    const p1 = await apiMain({ action: 'createPost', title: '重复测试', content: '完全一样的正文' });
+    assert.strictEqual(p1.code, 0);
+    const pDup = await apiMain({ action: 'createPost', title: '重复测试', content: '完全一样的正文' });
+    assert.strictEqual(pDup.code, 400);
+
+    const c1 = await apiMain({ action: 'addComment', postId: p1.data._id, content: '重复评论测试' });
+    assert.strictEqual(c1.code, 0);
+    const cDup = await apiMain({ action: 'addComment', postId: p1.data._id, content: '重复评论测试' });
+    assert.strictEqual(cDup.code, 400);
+  });
+
+  await test('S-API1', '前端 api.js 透传云端 400/429 业务拦截且不降级本地模式', async () => {
+    const storage = new Map();
+    global.wx = {
+      getStorageSync: (k) => (storage.has(k) ? JSON.parse(JSON.stringify(storage.get(k))) : ''),
+      setStorageSync: (k, v) => storage.set(k, JSON.parse(JSON.stringify(v))),
+      removeStorageSync: (k) => storage.delete(k),
+      cloud: {
+        async callFunction({ data }) {
+          if (data.action === 'ping') return { result: { code: 0, data: { pong: true } } };
+          if (data.action === 'listPosts') return { result: { code: 0, data: [{ _id: 'p1', title: 't', content: 'c', createdAt: Date.now() }] } };
+          if (data.action === 'listMessages' || data.action === 'listBlacklist') return { result: { code: 0, data: [] } };
+          if (data.action === 'login') return { result: { code: 0, data: { openid: 'u1', user: { nickName: '测试' } } } };
+          if (data.action === 'createPost') return { result: { code: 429, message: '发帖过于频繁，请稍后再试' } };
+          if (data.action === 'addComment') return { result: { code: 400, message: '内容包含不适宜词汇，请修改后再发布' } };
+          return { result: { code: 0, data: null } };
+        }
+      }
+    };
+    global.getApp = () => ({ globalData: { forceLocal: false, dataMode: 'unknown', unread: 0 } });
+
+    const apiFile = path.join(ROOT, 'utils/api.js');
+    delete require.cache[require.resolve(apiFile)];
+    const api = require(apiFile);
+    assert.strictEqual(await api.boot(), 'cloud');
+
+    let postErr = null;
+    try {
+      await api.createPost({ title: '测试标题', content: '测试正文内容' });
+    } catch (e) {
+      postErr = e;
+    }
+    assert(postErr && postErr.code === 429 && /频繁/.test(postErr.message));
+    assert.strictEqual(api.getMode(), 'cloud');
+
+    let cmtErr = null;
+    try {
+      await api.addComment({ postId: 'p1', content: '办假证' });
+    } catch (e) {
+      cmtErr = e;
+    }
+    assert(cmtErr && cmtErr.code === 400 && /不适宜/.test(cmtErr.message));
+    assert.strictEqual(api.getMode(), 'cloud');
   });
 
   const failed = results.filter((r) => r.status === 'FAIL');

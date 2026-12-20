@@ -223,7 +223,11 @@ Page({
       })
       .catch((err) => {
         console.error('[window-detail] 评价失败', err);
-        wx.showToast({ title: '评价提交失败，请重试', icon: 'none' });
+        const msg =
+          err && (err.code === 400 || err.code === 403 || err.code === 429) && err.message
+            ? err.message
+            : '评价提交失败，请重试';
+        wx.showToast({ title: msg, icon: 'none', duration: 2200 });
       })
       .finally(() => this.setData({ sending: false }));
   },
