@@ -4,6 +4,10 @@
   "description": "窗口评价种子 + 评价数校准",
   "main": "index.js",
   "dependencies": {
-    "wx-server-sdk": "~2.6.3"
+    "wx-server-sdk": "~2.6.3",
+    "sax": "1.6.1"
+  },
+  "overrides": {
+    "sax": "1.6.1"
   }
 }
